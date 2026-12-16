@@ -2,27 +2,34 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiFetch, ApiError, fetchProtectedBlob } from "../lib/api";
+import { isAuthenticated } from "../lib/auth";
 
 export default function HistoryPage() {
   const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
   const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchHistory();
-  }, []);
+    if (!isAuthenticated()) {
+      router.replace("/login");
+      return;
+    }
+    setAuthReady(true);
+    void fetchHistory();
+  }, [router]);
 
   const fetchHistory = async () => {
     try {
-      const response = await fetch("https://resilens-ai-backend.onrender.com/history");
-      const data = await response.json();
-
-      setHistory(data);
+      const data = await apiFetch<any[]>("/history");
+      setHistory(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
-      alert("Failed to fetch history");
+      if (!(error instanceof ApiError && error.status === 401)) {
+        alert(error instanceof ApiError ? error.message : "Failed to fetch history");
+      }
     }
-
     setLoading(false);
   };
 
@@ -35,19 +42,46 @@ export default function HistoryPage() {
     router.push("/results");
   };
 
-  const handleOpenResume = (resumePath: string) => {
-    if (!resumePath) {
+  const handleOpenResume = async (analysisId: string) => {
+    if (!analysisId) {
       alert("Resume file not found");
       return;
     }
 
-    const encodedPath = encodeURIComponent(resumePath);
-
-    window.open(
-      `https://resilens-ai-backend.onrender.com/open-resume?path=${encodedPath}`,
-      "_blank"
-    );
+    try {
+      const blob = await fetchProtectedBlob(`/analyses/${analysisId}/resume`);
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (error) {
+      alert(
+        error instanceof ApiError
+          ? error.message
+          : "Original resume file is unavailable"
+      );
+    }
   };
+
+  const handleDeleteAnalysis = async (analysisId: string) => {
+    try {
+      await apiFetch(`/analyses/${analysisId}`, { method: "DELETE" });
+      setHistory((prev) => prev.filter((item) => item._id !== analysisId));
+    } catch (error) {
+      alert(
+        error instanceof ApiError
+          ? error.message
+          : "Failed to delete analysis"
+      );
+    }
+  };
+
+  if (!authReady) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-[#F8F7F4]">
+        <p className="text-gray-500 text-lg">Checking session...</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#F8F7F4] text-[#111110] pt-28">
@@ -158,7 +192,7 @@ export default function HistoryPage() {
 
                     <div>
                       <p className="text-3xl hero-title">
-                        {item.confidence || 50}%
+                        {item.confidence ?? 0}%
                       </p>
                       <p className="text-sm text-gray-500">
                         Overall Match
@@ -167,7 +201,7 @@ export default function HistoryPage() {
 
                     <div>
                       <p className="text-3xl hero-title">
-                        {item.skillsMatch || 50}%
+                        {item.skillsMatch ?? 0}%
                       </p>
                       <p className="text-sm text-gray-500">
                         Skills Match
@@ -176,25 +210,34 @@ export default function HistoryPage() {
 
                     <div>
                       <p className="text-3xl hero-title">
-                        {item.experienceFit || 50}%
+                        {item.experienceFit ?? 0}%
                       </p>
                       <p className="text-sm text-gray-500">
                         Experience Fit
                       </p>
                     </div>
 
-                    <button
-                      onClick={() => handleOpenResume(item.resumePath)}
-                      className="col-span-2 md:col-span-3 px-6 py-4 rounded-full border border-black/10 bg-white"
-                    >
-                      Open Resume PDF →
-                    </button>
+                    {item.hasResumeFile && (
+                      <button
+                        onClick={() => void handleOpenResume(item._id)}
+                        className="col-span-2 md:col-span-3 px-6 py-4 rounded-full border border-black/10 bg-white"
+                      >
+                        Open Resume PDF →
+                      </button>
+                    )}
 
                     <button
                       onClick={() => handleOpenResult(item)}
                       className="col-span-2 md:col-span-3 mt-2 px-6 py-4 rounded-full bg-black text-white"
                     >
                       Open Full Result →
+                    </button>
+
+                    <button
+                      onClick={() => void handleDeleteAnalysis(item._id)}
+                      className="col-span-2 md:col-span-3 px-6 py-3 rounded-full border border-red-200 text-red-600 text-sm hover:bg-red-50"
+                    >
+                      Delete Record
                     </button>
 
                   </div>

@@ -1,29 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import React from "react";
 import ReactMarkdown from "react-markdown";
+import { isAuthenticated } from "../lib/auth";
 
 export default function ResultsPage() {
   const router = useRouter();
-
+  const [authReady, setAuthReady] = useState(false);
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("latestResult");
-
-    if (saved) {
-      setData(JSON.parse(saved));
+    if (!isAuthenticated()) {
+      router.replace("/login");
+      return;
     }
-  }, []);
+    setAuthReady(true);
+    const saved = localStorage.getItem("latestResult");
+    if (saved) {
+      try {
+        setData(JSON.parse(saved));
+      } catch {
+        setData(null);
+      }
+    }
+  }, [router]);
 
-  if (!data) {
+  if (!authReady) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-[#F8F7F4]">
         <p className="text-gray-500 text-lg">
-          Loading results...
+          Checking session...
         </p>
+      </main>
+    );
+  }
+
+  if (!data) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#F8F7F4]">
+        <p className="text-gray-500 text-lg">
+          No analysis result selected.
+        </p>
+        <button
+          onClick={() => router.push("/dashboard")}
+          className="px-6 py-3 rounded-full bg-black text-white text-sm"
+        >
+          Analyze a resume →
+        </button>
       </main>
     );
   }

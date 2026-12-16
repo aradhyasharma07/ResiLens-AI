@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { GoogleLogin } from "@react-oauth/google";
-
-import { jwtDecode } from "jwt-decode";
+import { GoogleLogin, CredentialResponse } from "@react-oauth/google";
+import { apiFetch, ApiError } from "../lib/api";
+import { AuthUser, setAuthSession } from "../lib/auth";
 
 import {
   FiEye,
@@ -46,210 +46,102 @@ export default function LoginPage() {
 
     setIsError(false);
 
+    if (isSignup && fullName.trim().length < 2) {
+      setMessage("Full name must be at least 2 characters.");
+      setIsError(true);
+      return;
+    }
+
+    if (!email.trim()) {
+      setMessage("Please enter your email address.");
+      setIsError(true);
+      return;
+    }
+
+    if (isSignup && password.length < 8) {
+      setMessage("Password must be at least 8 characters.");
+      setIsError(true);
+      return;
+    }
+
     setLoading(true);
 
-    const endpoint = isSignup
-      ? "https://resilens-ai-backend.onrender.com/signup"
-      : "https://resilens-ai-backend.onrender.com/login";
+    const endpoint = isSignup ? "/signup" : "/login";
 
     const payload = isSignup
-
       ? {
-          name: fullName,
-          email,
+          name: fullName.trim(),
+          email: email.trim(),
           password,
         }
-
       : {
-          email,
+          email: email.trim(),
           password,
         };
 
     try {
+      const data = await apiFetch<{
+        message: string;
+        access_token: string;
+        user: AuthUser;
+      }>(endpoint, {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify(payload),
+      });
 
-      const res = await fetch(
-        endpoint,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-
-          body: JSON.stringify(
-            payload
-          ),
-        }
-      );
-
-      const data =
-        await res.json();
-
-      if (data.error) {
-
-        setMessage(
-          data.error
-        );
-
-        setIsError(true);
-
-        setLoading(false);
-
-        return;
-      }
-
-      if (isSignup) {
-
-        localStorage.setItem(
-          "user",
-
-          JSON.stringify({
-
-            name: fullName,
-
-            email: email,
-
-            picture: "",
-
-            loginType:
-              "Email Signup",
-
-            joinedAt:
-              new Date().toLocaleDateString(),
-          })
-        );
-
-        setMessage(
-          "Account created successfully"
-        );
-
-        setIsError(false);
-
-        router.push(
-          "/dashboard"
-        );
-
+      setAuthSession(data.access_token, data.user);
+      setMessage(data.message || (isSignup ? "Account created successfully" : "Login successful"));
+      setIsError(false);
+      router.push("/dashboard");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setMessage(err.message);
       } else {
-
-        localStorage.setItem(
-          "user",
-
-          JSON.stringify({
-
-            name:
-              data?.user?.name ||
-              "ResiLens User",
-
-            email:
-              data?.user?.email ||
-              email,
-
-            picture: "",
-
-            loginType:
-              "Email Login",
-
-            joinedAt:
-              new Date().toLocaleDateString(),
-          })
-        );
-
-        setMessage(
-          "Login successful"
-        );
-
-        setIsError(false);
-
-        router.push(
-          "/dashboard"
-        );
+        setMessage("Unable to connect to authentication server.");
       }
-
-    } catch {
-
-      setMessage(
-        "Backend not running"
-      );
-
       setIsError(true);
-
     } finally {
-
       setLoading(false);
     }
   };
 
-  const handleGoogleSuccess =
-    async (
-      credentialResponse: any
-    ) => {
+  const handleGoogleSuccess = async (
+    credentialResponse: CredentialResponse
+  ) => {
+    setMessage("");
+    setIsError(false);
 
-      try {
+    if (!credentialResponse.credential) {
+      setMessage("Google authentication did not return a credential.");
+      setIsError(true);
+      return;
+    }
 
-        const decoded: any =
-          jwtDecode(
-            credentialResponse.credential
-          );
+    try {
+      const data = await apiFetch<{
+        message: string;
+        access_token: string;
+        user: AuthUser;
+      }>("/google-login", {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify({
+          credential: credentialResponse.credential,
+        }),
+      });
 
-        await fetch(
-          "https://resilens-ai-backend.onrender.com/google-login",
-
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-
-            body: JSON.stringify({
-
-              email:
-                decoded.email,
-
-              name:
-                decoded.name,
-            }),
-          }
-        );
-
-        localStorage.setItem(
-
-          "user",
-
-          JSON.stringify({
-
-            name:
-              decoded.name,
-
-            email:
-              decoded.email,
-
-            picture:
-              decoded.picture || "",
-
-            loginType:
-              "Google",
-
-            joinedAt:
-              new Date().toLocaleDateString(),
-          })
-        );
-
-        router.push(
-          "/dashboard"
-        );
-
-      } catch {
-
-        setMessage(
-          "Google authentication failed"
-        );
-
-        setIsError(true);
+      setAuthSession(data.access_token, data.user);
+      router.push("/dashboard");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setMessage(err.message);
+      } else {
+        setMessage("Google authentication failed.");
       }
-    };
+      setIsError(true);
+    }
+  };
 
   return (
 
@@ -463,27 +355,7 @@ export default function LoginPage() {
 
             </div>
 
-            {!isSignup && (
-
-              <div className="flex justify-between text-sm mb-6 text-[#7A746B]">
-
-                <label className="cursor-pointer">
-
-                  <input
-                    type="checkbox"
-                    className="mr-2 cursor-pointer"
-                  />
-
-                  Remember me
-
-                </label>
-
-                <span className="text-[#176B47] cursor-pointer">
-                  Forgot password?
-                </span>
-
-              </div>
-            )}
+            <div className="mb-6"></div>
 
             {message && (
 

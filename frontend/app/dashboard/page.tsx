@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiFetch, ApiError } from "../lib/api";
+import { isAuthenticated } from "../lib/auth";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
 
   const [selectedMode, setSelectedMode] =
     useState("standard");
@@ -20,6 +23,14 @@ export default function DashboardPage() {
 
   const [progress, setProgress] =
     useState(0);
+
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      router.replace("/login");
+      return;
+    }
+    setAuthReady(true);
+  }, [router]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -75,29 +86,10 @@ export default function DashboardPage() {
     );
 
     try {
-      const response = await fetch(
-        "https://resilens-ai-backend.onrender.com/analyze",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data =
-        await response.json();
-
-      if (!response.ok) {
-        alert(
-          data.detail ||
-            "Analysis failed"
-        );
-
-        setLoading(false);
-
-        setProgress(0);
-
-        return;
-      }
+      const data = await apiFetch<Record<string, unknown>>("/analyze", {
+        method: "POST",
+        body: formData,
+      });
 
       setProgress(100);
 
@@ -109,19 +101,25 @@ export default function DashboardPage() {
       setTimeout(() => {
         router.push("/results");
       }, 500);
-
     } catch (error) {
       console.error(error);
-
       alert(
-        "Backend not running or failed to connect"
+        error instanceof ApiError
+          ? error.message
+          : "Backend not running or failed to connect"
       );
-
       setLoading(false);
-
       setProgress(0);
     }
   };
+
+  if (!authReady) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-[#F7F5F0]">
+        <p className="text-[#7A746B] text-lg">Checking session...</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#F7F5F0] text-[#111111]">

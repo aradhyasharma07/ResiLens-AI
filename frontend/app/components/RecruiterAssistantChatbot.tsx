@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { apiFetch, ApiError } from "../lib/api";
 import {
   FiMessageSquare,
   FiSend,
@@ -210,41 +211,20 @@ export default function RecruiterAssistantChatbot() {
     setIsSending(true);
 
     try {
-      const response =
-        await fetch(
-          "https://resilens-ai-backend.onrender.com/chat",
-          {
-            method: "POST",
+      const data = await apiFetch<ChatApiResponse>("/chat", {
+        method: "POST",
+        body: JSON.stringify({
+          message,
+          history: nextMessages.slice(-6),
+          context: getChatContext(),
+        }),
+      });
 
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-
-            body: JSON.stringify({
-              message,
-
-              history:
-                nextMessages.slice(-6),
-
-              context:
-                getChatContext(),
-            }),
-          }
-        );
-
-      const data =
-        (await response.json()) as ChatApiResponse;
-
-      if (
-        !response.ok ||
-        data.error
-      ) {
+      if (data.error) {
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-
             content:
               data.error ||
               "I could not process that request right now.",
@@ -255,21 +235,19 @@ export default function RecruiterAssistantChatbot() {
           ...prev,
           {
             role: "assistant",
-
-            content:
-              data.reply ||
-              "No response generated.",
+            content: data.reply || "No response generated.",
           },
         ]);
       }
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-
           content:
-            "Unable to connect to recruiter assistant backend.",
+            err instanceof ApiError
+              ? err.message
+              : "Unable to connect to recruiter assistant backend.",
         },
       ]);
     } finally {

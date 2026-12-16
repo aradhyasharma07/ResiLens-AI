@@ -2,42 +2,47 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiFetch } from "../lib/api";
+import { AuthUser, clearAuthSession, getStoredUser, isAuthenticated, setAuthSession, getAccessToken } from "../lib/auth";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [totalAnalyses, setTotalAnalyses] = useState(0);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-
-    if (!savedUser) {
-      router.push("/login");
+    if (!isAuthenticated()) {
+      router.replace("/login");
       return;
     }
 
-    setUser(JSON.parse(savedUser));
-    fetchHistoryCount();
-  }, []);
+    const savedUser = getStoredUser();
+    if (savedUser) {
+      setUser(savedUser);
+    }
 
-  const fetchHistoryCount = async () => {
+    void loadProfileAndStats();
+  }, [router]);
+
+  const loadProfileAndStats = async () => {
     try {
-      const response = await fetch(
-        "https://resilens-ai-backend.onrender.com/history"
-      );
-
-      const data = await response.json();
-      setTotalAnalyses(data.length || 0);
+      const [me, stats] = await Promise.all([
+        apiFetch<AuthUser>("/me"),
+        apiFetch<{ totalAnalyses: number }>("/stats"),
+      ]);
+      setUser(me);
+      const token = getAccessToken();
+      if (token) {
+        setAuthSession(token, me);
+      }
+      setTotalAnalyses(stats.totalAnalyses || 0);
     } catch (error) {
       console.error(error);
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("latestResult");
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-
+    clearAuthSession();
     router.push("/login");
   };
 

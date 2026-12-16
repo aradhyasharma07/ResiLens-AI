@@ -50,7 +50,7 @@ export default function RootLayout({
           antialiased
         `}
       >
-        <GoogleOAuthProvider clientId="308387073138-bcrqcfbtvq7frf2bpbrda018k0u2lr29.apps.googleusercontent.com">
+        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""}>
           {children}
           <RecruiterAssistantChatbot />
         </GoogleOAuthProvider>
