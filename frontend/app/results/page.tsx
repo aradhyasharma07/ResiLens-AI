@@ -52,8 +52,24 @@ export default function ResultsPage() {
     );
   }
 
-  const isShortlisted =
-    data.result === "Shortlisted";
+  const formatMetric = (val: unknown): string =>
+    typeof val === "number" ? `${val}%` : "Unavailable";
+
+  const overallDisplay = data.isLegacyRecord
+    ? formatMetric(data.modelProbability ?? data.confidence)
+    : formatMetric(data.overallScore);
+
+  const isStrongCompatibility =
+    typeof data.overallScore === "number"
+      ? data.overallScore >= 65
+      : data.result === "Shortlisted";
+
+  const matchedSkills: string[] = Array.isArray(data.matchedSkills)
+    ? data.matchedSkills
+    : [];
+  const missingSkills: string[] = Array.isArray(data.missingSkills)
+    ? data.missingSkills
+    : [];
 
   return (
     <main className="min-h-screen bg-[#F8F7F4] text-[#111110] pt-28">
@@ -127,64 +143,143 @@ export default function ResultsPage() {
             {/* MAIN RESULT CARD */}
             <div className="bg-black text-white rounded-[32px] p-10">
 
-              <p
-                className={`text-sm mb-3 ${
-                  isShortlisted
-                    ? "text-[#2D9E6E]"
-                    : "text-red-400"
-                }`}
-              >
-                {isShortlisted
-                  ? "Strong Match"
-                  : "Needs Improvement"}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <p
+                  className={`text-sm ${
+                    isStrongCompatibility
+                      ? "text-[#2D9E6E]"
+                      : "text-amber-300"
+                  }`}
+                >
+                  {data.isLegacyRecord
+                    ? "Legacy Analysis Record"
+                    : typeof data.overallScore === "number"
+                    ? data.overallScore >= 65
+                      ? "Strong JD Compatibility"
+                      : data.overallScore >= 40
+                      ? "Moderate JD Compatibility"
+                      : "Low JD Compatibility"
+                    : "Compatibility Unavailable"}
+                </p>
+
+                {data.isLegacyRecord && (
+                  <span className="rounded-full border border-white/20 px-3 py-1 text-xs text-gray-300">
+                    Legacy Record
+                  </span>
+                )}
+              </div>
 
               <h2 className="text-5xl hero-title mb-4">
-                {isShortlisted
-                  ? "Highly Recommended"
-                  : "Not Recommended"}
+                {data.isLegacyRecord
+                  ? data.modelPrediction || data.result || "Evaluated"
+                  : typeof data.overallScore === "number"
+                  ? `${data.overallScore}% JD Match`
+                  : "Needs Human Review"}
               </h2>
 
-              <p className="text-gray-300 max-w-2xl mb-10 leading-relaxed">
-                {isShortlisted
-                  ? "This candidate demonstrates strong alignment with the role and shows excellent technical capability for the given job description."
-                  : "This candidate does not sufficiently match the required job description and needs stronger technical alignment for this role."}
+              <p className="text-gray-300 max-w-2xl mb-6 leading-relaxed">
+                {data.analysisExplanation ||
+                  "Review the extracted skills, textual similarity, and experience evidence below."}
               </p>
 
-              <div className="grid md:grid-cols-3 gap-8">
+              <p className="text-xs text-gray-400 mb-10">
+                {data.disclaimer ||
+                  "Automated screening metrics are heuristic decision-support indicators for human review, not an automated employment decision."}
+              </p>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
 
                 <div>
-                  <h3 className="text-5xl hero-title">
-                    {data.confidence ?? 0}%
+                  <h3 className="text-4xl hero-title">
+                    {overallDisplay}
                   </h3>
-
-                  <p className="text-gray-400 mt-2">
-                    Overall Match
+                  <p className="text-gray-400 mt-2 text-sm">
+                    {data.isLegacyRecord ? "Legacy Score" : "Overall JD Match"}
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-5xl hero-title">
-                    {data.skillsMatch ?? 0}%
+                  <h3 className="text-4xl hero-title">
+                    {formatMetric(data.skillsMatch)}
                   </h3>
-
-                  <p className="text-gray-400 mt-2">
+                  <p className="text-gray-400 mt-2 text-sm">
                     Skills Match
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-5xl hero-title">
-                    {data.experienceFit ?? 0}%
+                  <h3 className="text-4xl hero-title">
+                    {formatMetric(data.textualSimilarity)}
                   </h3>
+                  <p className="text-gray-400 mt-2 text-sm">
+                    Textual Similarity
+                  </p>
+                </div>
 
-                  <p className="text-gray-400 mt-2">
+                <div>
+                  <h3 className="text-4xl hero-title">
+                    {formatMetric(data.experienceFit)}
+                  </h3>
+                  <p className="text-gray-400 mt-2 text-sm">
                     Experience Fit
                   </p>
                 </div>
 
               </div>
 
+            </div>
+
+            {/* SKILLS BREAKDOWN */}
+            <div className="bg-white rounded-[32px] border border-black/5 p-8">
+              <h2 className="text-3xl hero-title mb-6">
+                Skills Breakdown
+              </h2>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <p className="text-sm font-medium text-[#1C6B4A] mb-3">
+                    Matched JD Skills ({matchedSkills.length})
+                  </p>
+                  {matchedSkills.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {matchedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-3 py-1.5 rounded-full bg-[#EAF7F0] text-[#176B47] text-xs font-medium"
+                        >
+                          ✓ {skill}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">
+                      No matched JD taxonomy skills detected.
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium text-red-600 mb-3">
+                    Missing JD Skills ({missingSkills.length})
+                  </p>
+                  {missingSkills.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {missingSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-3 py-1.5 rounded-full bg-[#FFF1F1] text-red-600 text-xs font-medium"
+                        >
+                          ✕ {skill}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">
+                      No missing JD taxonomy skills detected.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* RESUME PREVIEW */}
@@ -236,17 +331,24 @@ export default function ResultsPage() {
             <div className="bg-white rounded-[32px] border border-black/5 p-8">
 
               <h2 className="text-3xl hero-title mb-6">
-                Screening Result
+                Model &amp; Record Details
               </h2>
 
               <p
                 className={`text-xl font-medium mb-4 ${
-                  isShortlisted
+                  isStrongCompatibility
                     ? "text-[#1C6B4A]"
-                    : "text-red-500"
+                    : "text-amber-600"
                 }`}
               >
-                {data.result || "Unknown"}
+                {data.modelPrediction || data.result || "Unknown"}
+                {typeof (data.modelProbability ?? data.confidence) === "number"
+                  ? ` (${data.modelProbability ?? data.confidence}% model prob.)`
+                  : ""}
+              </p>
+
+              <p className="text-xs text-gray-500 mb-4">
+                Legacy classifier output is uncalibrated and separate from JD compatibility.
               </p>
 
               <div className="space-y-3 text-gray-500">
@@ -254,6 +356,11 @@ export default function ResultsPage() {
                 <p>
                   <strong>File:</strong>{" "}
                   {data.fileName || "Unknown Resume"}
+                </p>
+
+                <p>
+                  <strong>Mode:</strong>{" "}
+                  {data.analysisMode || "standard"}
                 </p>
 
                 <p>

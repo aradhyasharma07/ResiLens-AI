@@ -180,8 +180,14 @@ export default function HistoryPage() {
                       </span>
 
                       <span className="px-4 py-2 rounded-full bg-[#F5F3EE] text-sm">
-                        {item.matchedSkills?.length || 0} Skills Matched
+                        {item.matchedSkills?.length || 0} Matched · {item.missingSkills?.length || 0} Missing
                       </span>
+
+                      {item.isLegacyRecord && (
+                        <span className="px-4 py-2 rounded-full bg-amber-50 text-amber-700 text-xs font-medium">
+                          Legacy Record
+                        </span>
+                      )}
 
                     </div>
 
@@ -192,16 +198,24 @@ export default function HistoryPage() {
 
                     <div>
                       <p className="text-3xl hero-title">
-                        {item.confidence ?? 0}%
+                        {item.isLegacyRecord
+                          ? typeof (item.modelProbability ?? item.confidence) === "number"
+                            ? `${item.modelProbability ?? item.confidence}%`
+                            : "N/A"
+                          : typeof item.overallScore === "number"
+                          ? `${item.overallScore}%`
+                          : "Unavailable"}
                       </p>
                       <p className="text-sm text-gray-500">
-                        Overall Match
+                        {item.isLegacyRecord ? "Legacy Score" : "JD Match"}
                       </p>
                     </div>
 
                     <div>
                       <p className="text-3xl hero-title">
-                        {item.skillsMatch ?? 0}%
+                        {typeof item.skillsMatch === "number"
+                          ? `${item.skillsMatch}%`
+                          : "Unavailable"}
                       </p>
                       <p className="text-sm text-gray-500">
                         Skills Match
@@ -210,7 +224,9 @@ export default function HistoryPage() {
 
                     <div>
                       <p className="text-3xl hero-title">
-                        {item.experienceFit ?? 0}%
+                        {typeof item.experienceFit === "number"
+                          ? `${item.experienceFit}%`
+                          : "Unavailable"}
                       </p>
                       <p className="text-sm text-gray-500">
                         Experience Fit

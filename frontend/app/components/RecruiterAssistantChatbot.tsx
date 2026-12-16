@@ -124,64 +124,15 @@ export default function RecruiterAssistantChatbot() {
     []
   );
 
-  const getChatContext = () => {
-    const latestRaw =
-      localStorage.getItem(
-        "latestResult"
-      );
-
-    const historyRaw =
-      localStorage.getItem(
-        "resumeHistory"
-      );
-
-    let latestResult: unknown = null;
-
-    let shortlistedCount = 0;
-
-    let rejectedCount = 0;
-
-    if (latestRaw) {
-      try {
-        latestResult =
-          JSON.parse(latestRaw);
-      } catch {
-        latestResult = null;
-      }
+  const getActiveAnalysisId = (): string | undefined => {
+    const latestRaw = localStorage.getItem("latestResult");
+    if (!latestRaw) return undefined;
+    try {
+      const parsed = JSON.parse(latestRaw) as { _id?: unknown };
+      return typeof parsed._id === "string" ? parsed._id : undefined;
+    } catch {
+      return undefined;
     }
-
-    if (historyRaw) {
-      try {
-        const parsedHistory = JSON.parse(
-          historyRaw
-        ) as Array<{
-          result?: string;
-        }>;
-
-        shortlistedCount =
-          parsedHistory.filter(
-            (item) =>
-              item.result ===
-              "Shortlisted"
-          ).length;
-
-        rejectedCount =
-          parsedHistory.filter(
-            (item) =>
-              item.result ===
-              "Rejected"
-          ).length;
-      } catch {
-        shortlistedCount = 0;
-        rejectedCount = 0;
-      }
-    }
-
-    return {
-      latestResult,
-      shortlistedCount,
-      rejectedCount,
-    };
   };
 
   const sendMessage = async (
@@ -216,7 +167,7 @@ export default function RecruiterAssistantChatbot() {
         body: JSON.stringify({
           message,
           history: nextMessages.slice(-6),
-          context: getChatContext(),
+          analysisId: getActiveAnalysisId(),
         }),
       });
 
