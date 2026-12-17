@@ -1,63 +1,116 @@
 <div align="center">
 
-# ResiLens AI
+# ResiLens AI 2.0
 
-### Explainable Resume Screening, Job Matching & Recruiter Decision Support
+### Explainable Resume Screening, Job-Description Matching & AI Recruiter Decision Support
 
-A full-stack AI/NLP resume screening platform that pairs deterministic resume-to-job-description compatibility analysis, curated technical skill extraction, Firebase Google Authentication, user-isolated MongoDB/GridFS storage, OpenRouter recruiter feedback, and downloadable A4 PDF reports.
+A full-stack recruitment intelligence platform pairing deterministic resume-to-job-description compatibility analysis, skill-gap detection, Firebase Google Authentication, private MongoDB GridFS storage, OpenRouter recruiter feedback, and downloadable A4 PDF reports.
 
-[![Live Frontend](https://img.shields.io/badge/Live%20App-ResiLens%20AI-176B47?style=for-the-badge&logo=render&logoColor=white)](https://resilens-ai-frontend.onrender.com/)
-[![API Documentation](https://img.shields.io/badge/API%20Docs-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://resilens-ai-backend.onrender.com/docs)
+[![MIT License](https://img.shields.io/badge/License-MIT-176B47?style=for-the-badge)](LICENSE)
+[![Live Frontend](https://img.shields.io/badge/Live%20App-Render%20Static%20Site-176B47?style=for-the-badge&logo=render&logoColor=white)](https://resilens-ai-frontend.onrender.com)
+[![Backend Swagger API](https://img.shields.io/badge/API%20Docs-FastAPI%20Swagger-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://resilens-ai-backend.onrender.com/docs)
+[![Backend Health](https://img.shields.io/badge/API%20Health-Status-238A5E?style=for-the-badge&logo=fastapi&logoColor=white)](https://resilens-ai-backend.onrender.com/health)
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5.31-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.24.0%20LTS-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Python](https://img.shields.io/badge/Python-3.12.6-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%2B%20GridFS-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Firebase Auth](https://img.shields.io/badge/Firebase-Auth-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
-
-[Overview](#overview) · [Features](#key-features) · [Architecture](#system-architecture) · [Scoring Methodology](#compatibility-scoring-methodology) · [API](#api-reference) · [Setup](#getting-started) · [Render Deployment](#render-deployment)
+[![Firebase Auth](https://img.shields.io/badge/Firebase-Authentication-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.7.2-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 
 </div>
 
 ---
 
-## Overview
+## Table of Contents
 
-ResiLens AI 2.0 transforms manual resume screening into an explainable, evidence-backed workflow designed strictly to **support human review** rather than automate hiring decisions.
-
-Each screening request parses PDF, DOCX (including tables), or TXT documents, validates resume structure, extracts matched and missing technical skills against the supplied job description, computes an explainable heuristic compatibility score, runs a clearly separated experimental baseline classifier, generates concise or deep recruiter feedback via OpenRouter (with deterministic fallback), persists the original document privately in MongoDB GridFS, and exports branded ReportLab A4 evaluation PDFs on demand.
-
-> **Responsible Use Notice:** Screening metrics are heuristic decision-support indicators, not calibrated probabilities of hiring success or automated employment decisions.
+- [Project Overview](#project-overview)
+- [Live Demo Links](#live-demo-links)
+- [Key Features](#key-features)
+- [What Is New in ResiLens AI 2.0](#what-is-new-in-resilens-ai-20)
+- [System Architecture](#system-architecture)
+- [Complete Technology Stack](#complete-technology-stack)
+- [Application Workflow](#application-workflow)
+- [Resume Processing Pipeline](#resume-processing-pipeline)
+- [Intelligent Resume-to-Job-Description Matching](#intelligent-resume-to-job-description-matching)
+- [ML Classification Pipeline](#ml-classification-pipeline)
+- [Explainable Matching and Scoring Methodology](#explainable-matching-and-scoring-methodology)
+- [Standard and Deep Analysis Modes](#standard-and-deep-analysis-modes)
+- [OpenRouter AI-Powered Recruiter Assistant](#openrouter-ai-powered-recruiter-assistant)
+- [Firebase Google Authentication](#firebase-google-authentication)
+- [JWT Authentication and Authorization](#jwt-authentication-and-authorization)
+- [MongoDB Atlas and GridFS Storage](#mongodb-atlas-and-gridfs-storage)
+- [User-Specific Analysis History and Data Isolation](#user-specific-analysis-history-and-data-isolation)
+- [Professional Downloadable PDF Reports](#professional-downloadable-pdf-reports)
+- [Light and Dark Themes](#light-and-dark-themes)
+- [React Bits Animated Backgrounds](#react-bits-animated-backgrounds)
+- [Responsive User Interface](#responsive-user-interface)
+- [Repository Folder Structure](#repository-folder-structure)
+- [Local Installation](#local-installation)
+- [Environment Variable Configuration](#environment-variable-configuration)
+- [API Endpoint Documentation](#api-endpoint-documentation)
+- [Testing and Verification](#testing-and-verification)
+- [Render Deployment](#render-deployment)
+- [Security and Privacy Considerations](#security-and-privacy-considerations)
+- [Known Limitations](#known-limitations)
+- [Future Improvements](#future-improvements)
+- [Author](#author)
+- [License](#license)
 
 ---
 
-## Live Application
+## Project Overview
 
-| Service | URL |
+Manual resume triage forces reviewers to scan inconsistent PDFs and Word documents line by line while cross-checking shifting role requirements. **ResiLens AI 2.0** streamlines early-stage candidate review by pairing deterministic natural-language matching with structured AI feedback and human-centered guardrails.
+
+Given a resume (`.pdf`, `.docx`, or `.txt`) and a target job description, ResiLens AI validates document structure, extracts matched and missing technical skills, computes TF-IDF textual similarity and evidence-based experience fit, generates concise or deep OpenRouter feedback with automatic deterministic fallback, stores original documents privately per user in MongoDB GridFS, and exports formatted A4 PDF evaluation reports.
+
+> **Decision-Support Principle:** All scores, skill gaps, and model indicators in ResiLens AI are heuristic aids built strictly to assist qualified human reviewers. They are not calibrated probabilities of hiring success and must not be used as automated employment decisions.
+
+---
+
+## Live Demo Links
+
+| Service | Link |
 | :--- | :--- |
-| Frontend Static Site | https://resilens-ai-frontend.onrender.com |
-| Backend FastAPI Service | https://resilens-ai-backend.onrender.com |
-| Interactive OpenAPI Docs | https://resilens-ai-backend.onrender.com/docs |
-| Source Repository | https://github.com/aradhyasharma07/ResiLens-AI |
+| Frontend Application (Render Static Site) | [https://resilens-ai-frontend.onrender.com](https://resilens-ai-frontend.onrender.com) |
+| Backend Swagger API Docs | [https://resilens-ai-backend.onrender.com/docs](https://resilens-ai-backend.onrender.com/docs) |
+| Backend Health Check | [https://resilens-ai-backend.onrender.com/health](https://resilens-ai-backend.onrender.com/health) |
+| GitHub Repository | [https://github.com/aradhyasharma07/ResiLens-AI](https://github.com/aradhyasharma07/ResiLens-AI) |
 
-> Free-tier Render Web Services spin down during inactivity and may experience a 30–60 second cold start on the first request.
+> **Deployment Status Note:** Production deployment to Render (`resilens-ai-frontend` and `resilens-ai-backend`) has succeeded, while full end-to-end production acceptance testing in the live hosted environment is still pending. Free-tier Render Web Services may spin down after inactivity and incur a 30–60 second cold start on the initial request.
 
 ---
 
 ## Key Features
 
-| Feature | Implementation |
-| :--- | :--- |
-| **Document Parsing & Validation** | Extracts text from PDF (`PyMuPDF`), DOCX paragraphs & tables (`python-docx`), and UTF-8 TXT files up to 10 MB with magic-byte validation and resume-structure checks. |
-| **Genuine Resume-JD Matching** | Extracts curated technical skills with alias & word-boundary precision (`Java` vs `JavaScript`, `C` vs `C++`, `React` vs `React Native`) plus TF-IDF cosine textual similarity. |
-| **Explainable Scoring** | Combines weighted skills match (50%), TF-IDF textual similarity (30%), and explicit experience fit (20%), redistributing weights proportionally when a component is unavailable. |
-| **Standard & Deep AI Feedback** | Generates structured Markdown feedback via OpenRouter (`openrouter/auto`) with PII redaction, prompt-injection delimiters, and deterministic fallback if AI is unavailable. |
-| **Context-Aware Recruiter Assistant** | Floating Markdown chatbot (with GFM tables, bounded history, and ownership verification) grounded in authoritative backend metrics for the active analysis. |
-| **Downloadable A4 PDF Reports** | In-memory ReportLab PDF generator (`GET /analyses/{id}/report`) with circular compatibility gauge, metric bars, skill breakdown, feedback, methodology notes, and page numbers. |
-| **Firebase Auth & JWT Security** | Email/password signup & login (`Werkzeug` salted hashes) plus Firebase Google Sign-In verified server-side via `firebase-admin` (`check_revoked=True`), issuing short-lived `HS256` application JWTs with automatic renewal. |
-| **Private MongoDB & GridFS Storage** | Strict per-user `userId` isolation across `/analyze`, `/history`, `/stats`, `/chat`, `/analyses/{id}/resume`, `/analyses/{id}/report`, and `DELETE /analyses/{id}`. |
-| **Editorial SaaS UI & WebGL Backgrounds** | Forest-green & ivory light/dark themes (`Cormorant Garamond`, `Outfit`, `JetBrains Mono`) featuring React Bits **Grainient**, **Aurora**, and **Silk** backgrounds with reduced-motion and pause/resume controls. |
+- **Multi-Format Resume Parsing:** Extracts text from `.pdf` (`PyMuPDF`), `.docx` paragraphs and tables (`python-docx`), and UTF-8 `.txt` documents up to `10 MB`, backed by extension, streaming size, and magic-byte validation.
+- **Genuine Resume-JD Matching:** Combines weighted technical skill extraction (`73` curated boundary-aware skill patterns), `TfidfVectorizer` cosine similarity, and explicit experience duration comparison.
+- **Transparent Score Breakdown:** Displays effective component weights (showing exact decimals such as `62.5%` / `37.5%`), skill counts, and `Unavailable` states rather than fabricated fallback scores.
+- **Separated Experimental ML Baseline:** Exposes the legacy 60-sample Logistic Regression output strictly under **Legacy ML Classifier — Experimental Baseline**, completely independent of compatibility scoring.
+- **Standard & Deep AI Recruiter Feedback:** Uses OpenRouter (`openrouter/auto`, configurable via `OPENROUTER_MODEL`) with candidate PII redaction and deterministic fallback when external AI is unavailable.
+- **Context-Aware Recruiter Assistant:** Interactive Markdown chatbot supporting GitHub Flavored Markdown (GFM) tables, bounded history, server-verified ownership context, and deterministic skill-count consistency checks.
+- **Downloadable A4 PDF Reports:** Generates branded, multi-page ReportLab evaluation reports in memory (`BytesIO`) from stored analysis records on both the Results and History pages.
+- **Firebase Google Auth & Application JWTs:** Verifies Google ID tokens server-side with `firebase-admin` (`check_revoked=True`), issues signed `HS256` JWTs alongside salted email/password authentication, and renews Google user JWTs automatically.
+- **Private MongoDB & GridFS Isolation:** Scopes analyses, dashboard statistics, chatbot context, GridFS resumes, PDF reports, and deletions strictly to the authenticated `userId`.
+- **Editorial Forest-Green UI & Themes:** Built with `Cormorant Garamond`, `Outfit`, and `JetBrains Mono`, light/dark/system themes, mobile drawer navigation, and React Bits **Grainient**, **Aurora**, and **Silk** WebGL2 backgrounds with reduced-motion and pause/resume controls.
+
+---
+
+## What Is New in ResiLens AI 2.0
+
+| Area | ResiLens 1.0 Baseline | ResiLens AI 2.0 |
+| :--- | :--- | :--- |
+| **Scoring** | Single 60-sample classifier confidence with heuristic offsets | Genuine skills taxonomy, TF-IDF cosine similarity, and explicit experience fit with dynamic weight redistribution |
+| **Authentication** | Client-side trust gaps and unverified Google email login | Server-verified Firebase Google Auth (`check_revoked=True`), `HS256` JWT dependency (`get_current_user`), and auto-renewal |
+| **Data & File Security** | Shared history and arbitrary filesystem `/open-resume` path risk | User-isolated MongoDB queries (`userId`), private MongoDB GridFS storage, `10 MB` streaming upload guard, and `Cache-Control: no-store` headers |
+| **Document Processing** | Basic DOCX paragraph extraction | DOCX tables + paragraphs extraction, magic-byte validation, and academic/student-friendly resume validation |
+| **AI Feedback & Chat** | Unbounded prompt calls without structured metric grounding | PII redaction, `<untrusted_resume_data>` delimiters, `standard`/`deep` modes, reasoning budget guard, deterministic fallback, and GFM table support |
+| **Reporting & UX** | No PDF export; static template styling | ReportLab in-memory A4 PDF exports, exact fractional weights, forest-green editorial design system, light/dark modes, and WebGL backgrounds |
 
 ---
 
@@ -65,157 +118,311 @@ Each screening request parses PDF, DOCX (including tables), or TXT documents, va
 
 ```mermaid
 flowchart TD
-    U["Recruiter / User"] --> FE["Next.js 15 Static Export (App Router)"]
-    FE <-->|Firebase SDK Google Sign-In| FB["Firebase Authentication"]
-    FE <-->|HTTPS + Bearer JWT| API["FastAPI Backend"]
+    U["Recruiter / User Browser"] --> FE["Next.js 15.5.31 Static Export (App Router)"]
+    FE <-->|Google Sign-In Popup & ID Token| FB["Firebase Authentication SDK"]
+    FE <-->|HTTPS + Bearer HS256 JWT| API["FastAPI Backend (Uvicorn)"]
 
-    API --> AUTH["JWT & Firebase Admin Verification"]
-    API --> PARSE["PDF / DOCX (Tables) / TXT Parser"]
-    PARSE --> MATCH["matcher.py: Skills Taxonomy + TF-IDF Cosine + Experience"]
-    PARSE --> BASE["Legacy Baseline: model.pkl + vectorizer.pkl"]
+    API --> AUTH["JWT Verification (PyJWT) & Firebase Admin SDK"]
+    API --> LIM["Sliding-Window Rate Limiter & Security Headers"]
+    API --> PARSE["Document Parser (PyMuPDF, python-docx, UTF-8 TXT)"]
+    PARSE --> VAL["Structure Validation"]
+    VAL --> MATCH["matcher.py: Curated Skills + TF-IDF Similarity + Experience Fit"]
+    VAL --> BASE["Experimental Baseline: model.pkl + vectorizer.pkl"]
     MATCH --> LLM["OpenRouter AI Feedback & Chat (PII-Redacted)"]
     MATCH --> PDF["report_service.py: In-Memory ReportLab A4 PDF"]
 
     API <--> MDB["MongoDB Atlas (users & resume_analysis)"]
-    API <--> GFS["MongoDB GridFS (Private Original Resumes)"]
+    API <--> GFS["MongoDB GridFS (Private Uploaded Resumes)"]
 ```
 
-### Authentication & JWT Renewal Flow
+---
+
+## Complete Technology Stack
+
+| Layer | Technologies & Verified Versions |
+| :--- | :--- |
+| **Frontend Framework** | Next.js `15.5.31` (`output: "export"`, `trailingSlash: true`), React `19`, TypeScript `5`, Tailwind CSS `4` |
+| **UI, Icons & Backgrounds** | Lucide React, React Icons, `react-markdown`, `remark-gfm`, React Bits (`Grainient`, `Aurora`, `Silk` WebGL2 shaders) |
+| **Production Node Runtime** | Node.js `24.24.0` LTS (Render default; locally verified on Node.js `v26.4.0` Active LTS) |
+| **Backend API Framework** | Python `3.12.6`, FastAPI, Uvicorn, Pydantic v2 |
+| **Document Parsing & PDF** | PyMuPDF (`fitz`), `python-docx`, ReportLab |
+| **Matching & ML Artifacts** | Scikit-learn `1.7.2`, NumPy `2.3.2`, SciPy `1.16.1`, Joblib `1.5.2`, pickled `TfidfVectorizer` & `LogisticRegression` |
+| **Generative AI** | OpenAI Python SDK targeting OpenRouter (`openrouter/auto` default, configurable via `OPENROUTER_MODEL`) |
+| **Auth & Security** | Firebase Authentication (`firebase` `13.5.1` + `firebase-admin`), PyJWT (`HS256`), Werkzeug password hashing |
+| **Database & Storage** | MongoDB Atlas (`pymongo`), MongoDB GridFS |
+| **Testing & Linting** | `pytest` (23 backend tests), `httpx`, Next TypeScript check (`tsc --noEmit`), ESLint (`eslint@9` + `eslint-config-next@15.5.31`) |
+| **Hosting** | Render Static Site (Frontend) + Render Web Service (Backend) |
+
+---
+
+## Application Workflow
+
+1. **Authenticate:** Users register/sign in with email & password or click **Continue with Google** via Firebase Authentication, receiving a signed application `HS256` JWT.
+2. **Upload & Configure:** From `/dashboard`, upload a PDF, DOCX, or TXT resume (drag-and-drop or file picker, max `10 MB`), paste the target job description, and select **Standard** or **Deep** analysis mode.
+3. **Screen & Persist:** FastAPI validates the document, computes deterministic compatibility metrics + baseline ML predictions, generates PII-redacted OpenRouter feedback (or deterministic fallback), saves the file to MongoDB GridFS, and inserts the user-scoped record into `resume_analysis`.
+4. **Inspect Results:** `/results` displays the circular compatibility ring, exact submetric weights, matched/missing skill chips, Markdown feedback, expandable methodology details, document inspection tabs, legacy baseline box, and **Download PDF Report**.
+5. **Converse & Archive:** Ask follow-up questions in the **ResiLens Assistant** drawer grounded in the active analysis, or revisit, filter, sort, open original resumes, download PDFs, and delete records in `/history`.
+
+---
+
+## Resume Processing Pipeline
+
+1. **Upload Guard (`_read_bounded_upload`, `_validate_upload_content`):** Streams multipart uploads in `64 KB` chunks, rejecting payloads over `10 MB` (`413 Payload Too Large`) before full memory buffering, permitting only `.pdf`, `.docx`, and `.txt` extensions, and inspecting file signatures (`%PDF-`, `PK\x03\x04`, and absence of null bytes for `.txt`).
+2. **Text Extraction (`extract_resume_text`):**
+   - **PDF:** Iterates all pages using `fitz.open(...)`.
+   - **DOCX:** Extracts both document paragraphs and table cells (`doc.paragraphs` and deduplicated row cells from `doc.tables`).
+   - **TXT:** Decodes UTF-8 safely (`errors="ignore"`).
+3. **Resume Structure Validation (`validate_resume_structure`):** Checks minimum character count (`>= 80`) and scans for positive resume indicators (`experience`, `education`, `skills`, `project`, `internship`, `developer`, `engineer`, etc.) alongside non-resume indicators (`assignment`, `chapter`, `lecture`, `question bank`, `semester`, etc.). Student resumes mentioning academic terms are accepted when at least 4 positive resume signals are present (`invalid_signals >= 4 and positive_signals < 4` rejects non-resumes cleanly without creating a MongoDB record).
+
+---
+
+## Intelligent Resume-to-Job-Description Matching
+
+Implemented deterministically in [`backend/matcher.py`](backend/matcher.py) without modifying the legacy pickled artifacts:
+
+- **Curated Technical Skill Taxonomy:** Uses `73` pre-compiled boundary-aware regex patterns across programming languages, frontend/mobile frameworks, backend/APIs, databases/messaging, cloud/DevOps, ML/AI/data science, and developer tools.
+- **Disambiguation & Word Boundaries:** Prevents substring collisions such as matching `JavaScript` as `Java`, `C++`/`C#` as `C`, `React Native` as `React`, or `GitHub`/`GitHub Actions` as `Git`. Supports common aliases (e.g., `k8s` → `Kubernetes`, `sklearn` → `scikit-learn`, `postgres` → `PostgreSQL`, `llm` → `LLM`).
+- **Required vs. Preferred Skill Priority (`extract_jd_skills_by_priority`):** Scans JD section headings and lines for markers such as `preferred`, `nice to have`, `bonus`, `optional`, or `good to have` vs. `required`/`must have` cues.
+  - When both required and preferred JD skills are detected:
+    $$\text{SkillsMatch} = \left(0.80 \times \frac{|\text{MatchedRequired}|}{|\text{RequiredJD}|} + 0.20 \times \frac{|\text{MatchedPreferred}|}{|\text{PreferredJD}|}\right) \times 100$$
+  - Otherwise, if any JD skills exist: $\text{SkillsMatch} = \frac{|\text{MatchedSkills}|}{|\text{AllJDSkills}|} \times 100$.
+  - If zero taxonomy skills are found in the JD, `skillsMatch` returns `None` (`Unavailable`).
+- **TF-IDF Textual Similarity (`compute_textual_similarity`):** Fits an isolated per-request `TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=3000)` on `[resume_text, jd_text]` and computes clipped cosine similarity scaled to `0–100%` (returns `None` on insufficient text or empty vocabulary).
+- **Experience Fit (`compute_experience_fit`):** Extracts explicit numeric year requirements from the JD (`_EXPERIENCE_YEARS_RE`) and compares them against explicit years (`_EXPERIENCE_YEARS_RE`) or merged non-overlapping date intervals (`_DATE_RANGE_RE`, e.g., `2021 - Present`) in the resume:
+  $$\text{ExperienceFit} = \min\left(\frac{\text{ResumeYears}}{\text{JDYears}}, 1.0\right) \times 100$$
+  When either side lacks explicit comparable evidence, `experienceFit` returns `None` (`Unavailable`) rather than assuming `0` years.
+
+> **Taxonomy Scope Note:** Skill matching relies on curated patterns and regex boundaries; domain-specific niche tools or unconventional abbreviations may not be detected. TF-IDF similarity captures lexical overlap rather than deep semantic equivalence.
+
+---
+
+## ML Classification Pipeline
+
+ResiLens AI preserves the original baseline pipeline (`backend/train_model.py`) cleanly separated from job-description matching:
+
+- **Artifacts:** `backend/model.pkl` (`LogisticRegression(max_iter=1000)`) and `backend/vectorizer.pkl` (`TfidfVectorizer(stop_words="english", max_features=5000)` yielding `339` learned features).
+- **Training Corpus:** `60` bundled `.txt` samples in `backend/data/` (`30` shortlisted, `30` rejected), split `80% / 20%` (`random_state=42`).
+- **Runtime Inference (`predict_resume_ml`):** Transforms incoming resume text and computes raw class-1 probability without artificial inflation:
+  - `modelProbability = round(shortlisted_prob * 100, 1)`
+  - `modelPrediction = "Shortlisted" if shortlisted_prob >= 0.50 else "Rejected"`
+- **UI & Report Separation:** Displayed exclusively under **Legacy ML Classifier — Experimental Baseline** with explicit disclosure that it was trained on 60 samples, its output is uncalibrated, and it does not contribute to `overallScore`.
+
+---
+
+## Explainable Matching and Scoring Methodology
+
+The deterministic compatibility indicator (`overallScore`) combines only the metrics that have sufficient evidence:
+
+- **Base Heuristic Weights:**
+  - `skillsMatch`: **50%** (`0.50`)
+  - `textualSimilarity`: **30%** (`0.30`)
+  - `experienceFit`: **20%** (`0.20`)
+
+- **Dynamic Weight Redistribution:**
+  When any metric is `Unavailable` (`None`), its base weight is set to `0%`, and active weights are normalized proportionally across available components (`norm_w = base_w / active_weight_sum`):
+  $$\text{OverallScore} = \text{round}\left(\sum_{i \in \text{Available}} \left(\text{Score}_i \times \frac{w_i}{\sum_{j \in \text{Available}} w_j}\right),\, 1\right)$$
+
+  **Example (Skills + Textual Similarity available; Experience Fit unavailable):**
+  - $\text{ActiveWeightSum} = 0.50 + 0.30 = 0.80$
+  - Effective **Skills Weight**: `0.50 / 0.80 = 62.5%`
+  - Effective **Similarity Weight**: `0.30 / 0.80 = 37.5%`
+  - Effective **Experience Weight**: `0%`
+
+  Both the Results page and A4 PDF report render exact fractional percentages (`62.5%`, `37.5%`, `0%`) so weights always sum cleanly to `100%`.
+
+---
+
+## Standard and Deep Analysis Modes
+
+| Mode | Prompt Scope (`get_ai_feedback`) | Token Cap | Deterministic Fallback (`_build_fallback_feedback`) |
+| :--- | :--- | :--- | :--- |
+| **`standard`** | Concise Markdown feedback (~140–220 words): key strengths, skill gaps, experience evidence, and human-review items | `1000` tokens | Overall score, matched skills, missing skills, experience evidence, and human-review disclaimer |
+| **`deep`** | Detailed evidence-based Markdown (~300–500 words): Strengths & Evidence, Skill Gaps & Risks, Experience Evaluation, and Technical Interview Questions | `1800` tokens | Same deterministic metrics plus explicit technical screening & gap-review guidance |
+
+Both modes redact candidate PII (`redact_pii_for_ai`: emails, phones, URLs, `@handles`), isolate candidate/JD inputs inside `<untrusted_resume_data>` and `<untrusted_jd_data>` delimiters, pass authoritative metrics (`matchedSkillCount`, `missingSkillCount`, `totalDetectedJdSkills`, `effectiveWeights`), and mark `feedbackSource` transparently (`"ai"` vs `"fallback"`).
+
+---
+
+## OpenRouter AI-Powered Recruiter Assistant
+
+- **Backend Endpoint:** `POST /chat` (`rate_limiter`: `30` requests / `60s` per `userId`).
+- **Server-Side Ownership Context:** If `analysisId` is provided, [`backend/main.py`](backend/main.py) queries `resume_analysis` scoped to `{"_id": oid, "userId": current_user["id"]}` (returning `404` for inaccessible/cross-user records) rather than trusting client-supplied resume fields.
+- **Factual Consistency Guard (`_verify_chat_skill_counts`):** Injects authoritative metric counts into the system prompt and inspects generated replies for mismatched `X of Y skills` claims, appending a *Verified Backend Metrics* footer whenever a model misstates counts.
+- **OpenRouter Integration (`_call_openrouter_chat`):** Uses the OpenAI Python SDK targeting `https://openrouter.ai/api/v1` with configurable `OPENROUTER_MODEL` (default `openrouter/auto`), `OPENROUTER_TIMEOUT_SECONDS` (default `25s`), bounded `max_retries=1`, `extra_body={"reasoning": {"effort": "low"}}` so reasoning models do not exhaust token budgets before producing final text, and sanitized exception handling (`429`/`401`/`503`/`504`).
+- **Safe Markdown Rendering (`MarkdownContent.tsx`):** Uses `react-markdown` with `remark-gfm` (`<table>` wrapped in `overflow-x-auto`), disables raw HTML rendering, and restricts links to `https://`, `http://`, and `mailto:`.
+
+---
+
+## Firebase Google Authentication
 
 ```mermaid
 sequenceDiagram
-    participant User
-    participant Frontend as Next.js Frontend
-    participant Firebase as Firebase Auth
-    participant Backend as FastAPI Backend
+    participant U as User
+    participant FE as Next.js Client (Firebase SDK)
+    participant FB as Firebase Auth
+    participant BE as FastAPI Backend (Firebase Admin)
+    participant DB as MongoDB Atlas (users)
 
-    User->>Frontend: Click Continue with Google
-    Frontend->>Firebase: signInWithPopup (GoogleAuthProvider)
-    Firebase-->>Frontend: Firebase ID Token
-    Frontend->>Backend: POST /google-login { idToken }
-    Backend->>Firebase: firebase_admin.auth.verify_id_token(check_revoked=True)
-    Backend-->>Frontend: Application HS256 JWT + User Profile
-    Note over Frontend,Backend: When JWT nears expiry or returns 401 on safe GET/HEAD,<br/>Frontend exchanges a fresh Firebase ID Token once (shared lock).
+    U->>FE: Click "Continue with Google"
+    FE->>FB: signInWithPopup (GoogleAuthProvider, select_account)
+    FB-->>FE: Verified Google ID Token
+    FE->>BE: POST /google-login { idToken }
+    BE->>FB: verify_id_token(idToken, check_revoked=True)
+    FB-->>BE: Decoded UID, Email, EmailVerified, Provider
+    BE->>DB: Find or create Google user by firebaseUid / verified email
+    BE-->>FE: Application HS256 JWT + UserResponse
 ```
 
-### Technology Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | Next.js 15.5.31 (`output: "export"`, `trailingSlash: true`), React 19, TypeScript 5, Tailwind CSS 4 |
-| **UI, Icons & Markdown** | Lucide React, React Icons, `react-markdown`, `remark-gfm`, React Bits (`Grainient`, `Aurora`, `Silk` WebGL2 shaders) |
-| **Backend** | Python 3.12, FastAPI, Uvicorn, Pydantic v2 |
-| **NLP & Matching** | Scikit-learn (`TfidfVectorizer` cosine similarity), curated skill taxonomy, PyMuPDF (`fitz`), `python-docx` |
-| **Legacy ML Baseline** | Scikit-learn Logistic Regression (`model.pkl`, `vectorizer.pkl`) trained on 60 bundled sample documents |
-| **Generative AI** | OpenAI Python SDK targeting OpenRouter (`openrouter/auto`, configurable via `OPENROUTER_MODEL`) |
-| **Authentication & Security** | `firebase-admin`, PyJWT (`HS256`), Werkzeug password hashing, sliding-window rate limiting, `no-store` cache headers |
-| **Storage & PDF Reports** | MongoDB Atlas (`pymongo`), MongoDB GridFS, ReportLab (`reportlab`) |
-| **Deployment** | Render Static Site (Frontend) + Render Web Service (Backend) |
+- **Server-Side Checks (`backend/firebase_auth.py`):** Validates token signature, expiration, `aud == FIREBASE_PROJECT_ID`, `iss == https://securetoken.google.com/{project_id}`, `sign_in_provider == "google.com"`, `email_verified is True`, and rejects revoked (`401`) or disabled (`403`) accounts.
+- **Safe Account Linking:** Password-registered (`authProvider: "email"`) accounts are never auto-merged solely by matching email (`409 Conflict` prompts password sign-in). Legacy Google accounts without a `firebaseUid` migrate safely only when `authProvider == "google"`.
+- **Automatic JWT Renewal (`frontend/app/lib/api.ts`):** When an application JWT approaches expiry (`isJwtExpiredOrExpiring`) or receives `401`, Google-signed-in sessions force-refresh the Firebase ID token once via a shared `activeRenewalPromise` and exchange it at `POST /google-login`. Unsafe mutations (`POST`/`DELETE`) are never auto-replayed after an ambiguous `401`—the user receives a refreshed-session message instead.
+- **Clean Logout & Account Switching:** `logoutSession()` runs `signOutFirebase()`, wipes tokens/results from `localStorage`/`sessionStorage`, and `GoogleAuthProvider` sets `prompt: "select_account"`.
 
 ---
 
-## Resume Analysis Pipeline & Compatibility Scoring Methodology
+## JWT Authentication and Authorization
 
-1. **Upload & Validation:** Streams upload up to 10 MB, checks extension (`.pdf`, `.docx`, `.txt`) and magic bytes (`%PDF-`, `PK\x03\x04`, non-binary UTF-8), extracts text (including DOCX tables), and validates resume structure without falsely penalizing student/academic resumes.
-2. **Skill Extraction & Required vs. Preferred Weighting:**
-   - Identifies technical skills present in the job description and resume from a curated taxonomy (languages, frameworks, databases, cloud, DevOps, ML/data, developer tools).
-   - Splits JD sections into **Required** vs. **Preferred** when headings/markers are explicit.
-   - When both required and preferred JD skills are detected:
-     `skillsMatch = 0.80 * (matchedRequired / totalRequired) + 0.20 * (matchedPreferred / totalPreferred)` (scaled to 0–100%).
-   - Otherwise, `skillsMatch` equals the matched proportion of detected JD skills. If no JD skills are recognized in the taxonomy, `skillsMatch` is returned as `null` (`Unavailable`).
-3. **TF-IDF Textual Similarity:** Computes lexical cosine similarity between the resume and job description using a lightweight per-request `TfidfVectorizer` (separate from the legacy `vectorizer.pkl`). Empty/stopword-only inputs return `0.0` or `Unavailable` gracefully.
-4. **Experience Fit:** Extracts explicit numeric year requirements from the JD and comparable resume duration evidence when explicitly stated. When sufficient comparable evidence does not exist, `experienceFit` returns `null` (`Unavailable`) rather than inventing a score.
-5. **Overall Compatibility Formula & Weight Redistribution:**
-   - Base heuristic weights: **50% Skills Match**, **30% TF-IDF Textual Similarity**, **20% Experience Fit**.
-   - Whenever any component is `Unavailable`, its base weight is excluded and the remaining available component weights are **normalized proportionally to sum to 100%** (for example, when Experience Fit is unavailable and Skills + Similarity are available: `Skills Weight = 0.50 / 0.80 = 62.5%`, `Similarity Weight = 0.30 / 0.80 = 37.5%`, `Experience Weight = 0%`).
-6. **Legacy ML Baseline (Experimental):** Preserves inference from the bundled `model.pkl` and `vectorizer.pkl` (trained on 60 samples: 30 shortlisted, 30 rejected). Its raw probability is not inflated and is labeled separately under **Legacy ML Classifier — Experimental Baseline**; it does not affect `overallScore`.
+- **Signing & Validation (`backend/auth.py`):** Signs tokens with `HS256` using `JWT_SECRET_KEY` (enforces minimum `16` characters; no insecure hardcoded default secret) and configurable expiration (`JWT_EXPIRE_HOURS`, clamped `1` to `168` hours, default `24`).
+- **Required Claims:** Enforces `sub`, `exp`, and `iat` on every decode (`decode_access_token`).
+- **Reusable Dependency (`get_current_user`):** Extracts the Bearer token, decodes claims, verifies the user record still exists in MongoDB `users`, and attaches the canonical user object to protected routes (`/me`, `/analyze`, `/history`, `/stats`, `/analyses/*`, `/chat`).
+- **Password Security:** Email signup validates names (`>= 2` chars), normalizes lowercase emails, requires `>= 8` char passwords, hashes with `werkzeug.security.generate_password_hash`, and never returns password hashes in API responses.
 
 ---
 
-## Project Structure
+## MongoDB Atlas and GridFS Storage
+
+- **Database:** `resilens_ai` accessed via `pymongo.MongoClient` with `certifi` TLS CA verification.
+- **Collections & Indexes (`ensure_indexes`):**
+  - `users`: Unique index on `email`, sparse unique index on `firebaseUid`. Password/Google accounts store `name`, `email`, `authProvider`, `joinedAt`, `createdAt`, `picture`, and `firebaseUid` (Google) or salted `password` hash (Email).
+  - `resume_analysis`: Compound index `[("userId", ASCENDING), ("_id", DESCENDING)]` for fast per-user history sorting. Stores ownership ID, sanitized filename, metrics, skill lists, `scoreBreakdown`, feedback metadata, truncated preview (`4000` chars), job description, `analysisMode`, and `gridfsFileId`.
+- **Private GridFS Bucket (`fs.files` / `fs.chunks`):** Persists original PDF/DOCX/TXT bytes with server-generated `{uuid}_{safe_filename}` names and `userId` metadata, enabling durable resume retrieval across ephemeral Render container restarts.
+
+---
+
+## User-Specific Analysis History and Data Isolation
+
+- **Ownership Enforcement:** Every query (`find`, `find_one`, `delete_one`) filters strictly on `"userId": current_user["id"]`.
+- **Legacy Pre-Upgrade Records:** Historical database records created without a `userId` field are excluded from user queries and return `404` on `/analyses/{id}/resume`, `/analyses/{id}/report`, `DELETE /analyses/{id}`, and `/chat`.
+- **History Management (`/history`):** Supports client-side search by filename, filtering (`All`, `JD-Matched`, `Legacy`, `Standard`, `Deep`), sorting (`Newest`, `Oldest`, `Highest compatibility`), viewing saved evaluations on `/results`, streaming original resumes via protected Blob fetch (`/analyses/{id}/resume`), downloading PDF reports, and deleting owned analyses + GridFS files (`DELETE /analyses/{id}`).
+- **Dynamic Dashboard Stats (`/stats`):** Computes `totalAnalyses`, `shortlistedCount`, `rejectedCount`, `shortlistRate`, `averageCompatibility`, `averageConfidence`, and `recentAnalyses` exclusively from the authenticated user's stored records.
+
+---
+
+## Professional Downloadable PDF Reports
+
+Implemented in [`backend/report_service.py`](backend/report_service.py) using **ReportLab**:
+
+- **Endpoint:** `GET /analyses/{analysis_id}/report` returns `application/pdf` generated purely in memory via `io.BytesIO` from the saved MongoDB record (never triggers new OpenRouter requests or accepts client-submitted scores/paths).
+- **Safe Filenames & Headers:** Sanitizes output filenames (`ResiLens_Analysis_<stem>.pdf` via `sanitize_report_filename`), exposes `Content-Disposition` in CORS (`expose_headers=["Content-Disposition"]`), and attaches `Cache-Control: no-store, no-cache, must-revalidate, private`.
+- **Report Layout & Content:**
+  - Dark forest-green banner (`ResiLens.AI`) on Page 1 with analysis metadata table, plus compact running headers and `Page X of Y` footers on all pages.
+  - Drawn vector circular compatibility gauge (`_build_circular_gauge`), proportional horizontal metric bars (`_build_metric_bar`), exact decimal score weights, experience assessment, two-column matched/missing skill counts & tags, Markdown-formatted AI feedback flowables, separated **Legacy ML Classifier — Experimental Baseline** panel, full target job description, methodology limitations, and Human-Review Disclaimer callout.
+  - Clearly distinguishes legacy records without fabricating missing JD metrics.
+
+---
+
+## Light and Dark Themes
+
+- **Editorial Design System:** Styled around warm ivory (`#FBFBF8`), soft stone, deep forest green (`#176B47`), and luminous emerald (`#50E3A4`) surfaces across Light and Dark themes.
+- **Zero-Flash Hydration (`frontend/app/layout.tsx` & `ThemeProvider.tsx`):** Reads `localStorage` (`resilens-theme`: `"light"`, `"dark"`, or `"system"`) via a blocking `<Script strategy="beforeInteractive">` script before React hydration, syncing CSS variables and `<html class="dark">` seamlessly across pages, charts, modals, Markdown tables, and the chatbot.
+- **Typography:** Uses Google Fonts via `next/font/google`: **Cormorant Garamond** (display titles & wordmark), **Outfit** (UI copy), and **JetBrains Mono** (metrics, percentages, document previews).
+
+---
+
+## React Bits Animated Backgrounds
+
+Integrated native WebGL2 GLSL shader backgrounds inside `frontend/app/components/backgrounds/`:
+
+- **Landing Light Mode ([`Grainient.jsx`](frontend/app/components/backgrounds/Grainient.jsx)):** Interactive flowing ivory, mint, sage, and emerald silk-grain gradient rendered exclusively when Light theme is active.
+- **Landing Dark Mode ([`Aurora.jsx`](frontend/app/components/backgrounds/Aurora.jsx)):** Multi-layer emerald and teal aurora wave illumination over deep forest charcoal gradients rendered exclusively when Dark theme is active.
+- **Authentication Branding Panel ([`Silk.jsx`](frontend/app/components/backgrounds/Silk.jsx)):** Luxury flowing emerald silk backdrop behind the editorial quote on `/login`.
+- **Performance & Accessibility Guards (`LandingBackground.tsx`, `AuthBackground.tsx`):**
+  - Mounts only one active WebGL2 canvas per route.
+  - Auto-pauses when outside the viewport (`IntersectionObserver`) or when browser tabs are hidden (`visibilitychange`), cleans up WebGL programs/buffers on unmount, and handles WebGL2 unavailability/context loss with CSS gradient fallbacks.
+  - Honors `prefers-reduced-motion`, disables pointer interactions on coarse touch screens and low-core devices (`hardwareConcurrency <= 2`), and provides an accessible **Pause / Play** button persisted via `resilens-motion-paused`.
+
+---
+
+## Responsive User Interface
+
+- **Shared Application Shell ([`AppShell.tsx`](frontend/app/components/AppShell.tsx)):** Collapsible desktop sidebar (`resilens-sidebar-collapsed`), active route highlight, theme switcher, user initials/avatar account card, logout control, and accessible slide-over mobile drawer (`Escape`-dismissible).
+- **Protected & Static Routes (`next.config.ts` with `trailingSlash: true`):** Exports static routes for `/` (Landing), `/login/`, `/dashboard/`, `/results/`, `/history/`, `/profile/`, and `/404/`, tested at `1440px` desktop and `375px` mobile widths with zero horizontal overflow.
+
+---
+
+## Repository Folder Structure
 
 ```text
-ResiLens AI/
+ResiLens-AI/
 ├── backend/
-│   ├── data/                          # Legacy 60-sample training text files
+│   ├── data/                               # 60 bundled baseline training samples (30 shortlisted, 30 rejected)
 │   ├── tests/
-│   │   ├── test_firebase_auth.py      # Firebase Google login, migration & JWT renewal tests
-│   │   ├── test_phase2_security_and_auth.py
-│   │   ├── test_phase3_matching_and_ai.py
-│   │   └── test_phase5_reports_and_consistency.py
-│   ├── .env.example                   # Safe backend env placeholders
-│   ├── auth.py                        # HS256 JWT helpers & in-memory RateLimiter
-│   ├── firebase_auth.py               # Firebase Admin verification (check_revoked=True)
-│   ├── main.py                        # FastAPI endpoints, GridFS, OpenRouter & security headers
-│   ├── matcher.py                     # Genuine JD matching, skill taxonomy, experience & PII redaction
-│   ├── models.py                      # Pydantic request/response schemas
-│   ├── report_service.py              # ReportLab A4 PDF generator
-│   ├── train_model.py                 # Legacy baseline training script
-│   ├── model.pkl                      # Preserved Logistic Regression baseline
-│   ├── vectorizer.pkl                 # Preserved TF-IDF baseline vectorizer
-│   └── requirements.txt               # UTF-8 Python dependencies
+│   │   ├── test_firebase_auth.py           # Firebase token verification, migration & JWT renewal (4 tests)
+│   │   ├── test_phase2_security_and_auth.py# JWT, isolation, upload & Google auth checks (6 tests)
+│   │   ├── test_phase3_matching_and_ai.py  # Skills, boundaries, TF-IDF, DOCX & OpenRouter checks (9 tests)
+│   │   └── test_phase5_reports_and_consistency.py # PDF generation, cache headers & chat checks (4 tests)
+│   ├── .env.example                        # Safe backend environment template
+│   ├── auth.py                             # HS256 JWT helpers & in-memory RateLimiter
+│   ├── firebase_auth.py                    # Firebase Admin token verification & claim enforcement
+│   ├── main.py                             # FastAPI endpoints, GridFS, OpenRouter & cache middleware
+│   ├── matcher.py                          # Deterministic skills taxonomy, TF-IDF similarity, experience & PII redaction
+│   ├── models.py                           # Pydantic v2 request/response schemas
+│   ├── report_service.py                   # ReportLab A4 PDF generator
+│   ├── train_model.py                      # Legacy Logistic Regression training script
+│   ├── model.pkl                           # Pre-trained experimental Logistic Regression baseline
+│   ├── vectorizer.pkl                      # Pre-fitted TF-IDF baseline vectorizer
+│   └── requirements.txt                    # UTF-8 Python dependencies with pinned ML versions
 ├── frontend/
 │   ├── app/
 │   │   ├── components/
-│   │   │   ├── backgrounds/           # Grainient, Aurora, Silk + LandingBackground & AuthBackground
-│   │   │   ├── AppShell.tsx           # Collapsible sidebar, mobile drawer, theme toggle, logout
-│   │   │   ├── MarkdownContent.tsx    # react-markdown + remark-gfm with link sanitization
+│   │   │   ├── backgrounds/                # Grainient, Aurora, Silk + LandingBackground & AuthBackground
+│   │   │   ├── AppShell.tsx                # Collapsible sidebar, mobile drawer, theme toggle & logout
+│   │   │   ├── MarkdownContent.tsx         # Sanitized react-markdown + remark-gfm renderer
 │   │   │   ├── RecruiterAssistantChatbot.tsx
 │   │   │   └── ThemeProvider.tsx
-│   │   ├── dashboard/page.tsx         # Stats overview & drag-and-drop resume screening
-│   │   ├── history/page.tsx           # Search, filter, sort, view, resume, PDF report, delete
+│   │   ├── dashboard/page.tsx              # Stats KPIs, recent history & drag-and-drop resume screening
+│   │   ├── history/page.tsx                # Search, filter, sort, view, GridFS resume, PDF export & delete
 │   │   ├── lib/
-│   │   │   ├── api.ts                 # Centralized fetch + Google JWT auto-renewal + PDF download
-│   │   │   ├── auth.ts                # Session storage & logout cleanup
-│   │   │   └── firebase.ts            # Modular Firebase Auth SDK setup
-│   │   ├── login/page.tsx             # Email login/signup & Firebase Google Sign-In
-│   │   ├── profile/page.tsx           # Account profile, stats & theme preferences
-│   │   ├── results/page.tsx           # Evaluation showcase, breakdown, PDF download & legacy card
+│   │   │   ├── api.ts                      # Centralized fetch, JWT auto-renewal & PDF blob downloader
+│   │   │   ├── auth.ts                     # Session storage helpers & logout cleanup
+│   │   │   └── firebase.ts                 # Modular Firebase Web Auth initialization
+│   │   ├── login/page.tsx                  # Email signup/login & Continue with Google
+│   │   ├── profile/page.tsx                # Authenticated profile, account stats & appearance settings
+│   │   ├── results/page.tsx                # Compatibility score breakdown, skills, feedback, PDF & baseline card
 │   │   ├── globals.css
 │   │   ├── layout.tsx
-│   │   └── page.tsx                   # Public landing page
-│   ├── .env.local.example             # Safe frontend env placeholders
-│   ├── eslint.config.mjs              # ESLint 9 + Next 15 FlatCompat configuration
-│   ├── next.config.ts                 # Static export (`output: "export"`, `trailingSlash: true`)
-│   └── package.json
+│   │   └── page.tsx                        # Public landing page
+│   ├── .env.local.example                  # Safe frontend environment template
+│   ├── .gitignore
+│   ├── eslint.config.mjs                   # ESLint 9 + Next 15 FlatCompat configuration
+│   ├── next.config.ts                      # Static export (`output: "export"`, `trailingSlash: true`)
+│   ├── package.json
+│   └── package-lock.json
 ├── .gitignore
+├── LICENSE                                 # MIT License (Copyright (c) 2026 Aradhya Sharma)
 └── README.md
 ```
 
 ---
 
-## API Reference
-
-All protected endpoints enforce `Authorization: Bearer <jwt>`, strict per-user `userId` scoping, and `Cache-Control: no-store, no-cache, must-revalidate, private`.
-
-| Method | Endpoint | Auth | Purpose |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Public | Returns API status, MongoDB ping status, and ML artifact readiness. |
-| `POST` | `/signup` | Public | Register an email/password account and return a JWT (`10/min` IP limit). |
-| `POST` | `/login` | Public | Verify email/password credentials and return a JWT (`15/min` IP limit). |
-| `POST` | `/google-login` | Public | Verify Firebase `idToken` (`check_revoked=True`) and return a JWT (`20/min` IP limit). |
-| `GET` | `/me` | Bearer | Return the authenticated user's sanitized profile. |
-| `POST` | `/analyze` | Bearer | Upload PDF/DOCX/TXT + `job_description` + `analysis_mode` (`standard`/`deep`), store file in GridFS, save & return evaluation (`20/min` user limit). |
-| `GET` | `/history` | Bearer | Return up to 100 recent analysis records belonging to the authenticated user. |
-| `GET` | `/stats` | Bearer | Return user-specific totals, average compatibility, shortlist baseline counts, and 5 recent analyses. |
-| `GET` | `/analyses/{analysis_id}/resume` | Bearer | Stream the user's original resume from GridFS (`404` on unowned/missing records). |
-| `GET` | `/analyses/{analysis_id}/report` | Bearer | Generate and stream an in-memory A4 PDF report (`application/pdf`). |
-| `DELETE` | `/analyses/{analysis_id}` | Bearer | Delete an owned analysis record and its associated GridFS file. |
-| `POST` | `/chat` | Bearer | Context-aware OpenRouter recruiter assistant grounded in owned `analysisId` metrics (`30/min` user limit). |
-
----
-
-## Getting Started
+## Local Installation
 
 ### Prerequisites
 
-- Python `3.12+` (verified on `3.12.6`)
-- Node.js `24 LTS` or `26 Active LTS` (`26.4.0` verified locally) and npm
-- MongoDB Atlas cluster URI
-- Firebase project with Google Sign-In enabled + service account JSON
-- OpenRouter API key
+- **Python** `3.12.6` (or compatible Python `3.12+` matching pickled ML artifact compatibility)
+- **Node.js** `24.24.0` LTS (or Active LTS `26.x`) and `npm`
+- **MongoDB Atlas** connection URI
+- **Firebase** project with Google Sign-In enabled + Admin Service Account JSON (stored outside the repository)
+- **OpenRouter** API key
 
-### 1. Backend Setup
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/aradhyasharma07/ResiLens-AI.git
+cd ResiLens-AI
+```
+
+### 2. Backend Setup
 
 ```bash
 cd backend
@@ -236,65 +443,118 @@ source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Copy `backend/.env.example` to `backend/.env` and fill in your values (never commit `.env` or Firebase private keys):
-
-```dotenv
-MONGO_URI=your_mongodb_atlas_connection_uri
-OPENROUTER_API_KEY=your_openrouter_api_key
-JWT_SECRET_KEY=your_random_32_plus_char_jwt_secret
-ALLOWED_ORIGINS=http://localhost:3000,https://resilens-ai-frontend.onrender.com
-JWT_EXPIRE_HOURS=24
-FIREBASE_PROJECT_ID=your_firebase_project_id
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/firebase-admin.json
-```
-
-Start the API from `backend/`:
+Create `backend/.env` from `backend/.env.example` (keep all credentials private), then start the FastAPI server from `backend/`:
 
 ```bash
 python -m uvicorn main:app --reload --port 8000
 ```
 
-### 2. Frontend Setup
+Local Swagger API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+### 3. Frontend Setup
 
 ```bash
 cd frontend
 npm ci
 ```
 
-Copy `frontend/.env.local.example` to `frontend/.env.local`:
-
-```dotenv
-NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_web_api_key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_firebase_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-NEXT_PUBLIC_FIREBASE_APP_ID=your_firebase_app_id
-```
-
-Run the development server:
+Create `frontend/.env.local` from `frontend/.env.local.example`, then run the development server:
 
 ```bash
 npm run dev
 ```
 
-*(Note on Windows: if your workspace path contains `&`, invoke `node .\node_modules\next\dist\bin\next dev --turbopack` or `node .\node_modules\next\dist\bin\next build` directly instead of `npm` `.cmd` wrappers.)*
+Open [http://localhost:3000](http://localhost:3000).
+
+> **Windows Ampersand (`&`) Path Workaround:** If the repository path on Windows contains `&` (for example, `S&UL PROJECT`), `cmd.exe`-based `npm` / `npx` wrappers can split the command path. Invoke Next.js and TypeScript directly with Node inside `frontend/`:
+> ```powershell
+> node .\node_modules\next\dist\bin\next dev --turbopack
+> node .\node_modules\next\dist\bin\next build
+> node .\node_modules\next\dist\bin\next lint
+> node .\node_modules\typescript\bin\tsc --noEmit
+> ```
 
 ---
 
-## Testing Instructions
+## Environment Variable Configuration
 
-Run backend syntax and automated pytest regression checks from the repository root (tests run offline using isolated mocks and synthetic resumes/JDs):
+### Backend (`backend/.env` — see `backend/.env.example`)
+
+| Variable | Required | Example Placeholder / Description |
+| :--- | :--- | :--- |
+| `MONGO_URI` | Yes | `your_mongodb_atlas_connection_uri` |
+| `OPENROUTER_API_KEY` | Yes | `your_openrouter_api_key` |
+| `JWT_SECRET_KEY` | Yes | `your_random_32_plus_char_jwt_secret` (minimum 16 characters; no insecure fallback) |
+| `ALLOWED_ORIGINS` | Yes | `http://localhost:3000,https://resilens-ai-frontend.onrender.com` |
+| `JWT_EXPIRE_HOURS` | No | `24` (clamped between `1` and `168` hours) |
+| `FIREBASE_PROJECT_ID` | Yes (Google Auth) | `your_firebase_project_id` |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Yes (Google Auth) | `/path/to/firebase-admin.json` (on Render: `/etc/secrets/firebase-admin.json`) |
+| `OPENROUTER_MODEL` | No | `openrouter/auto` |
+| `OPENROUTER_TIMEOUT_SECONDS` | No | `25` |
+| `OPENROUTER_SITE_URL` | No | `https://resilens-ai-frontend.onrender.com` |
+
+### Frontend (`frontend/.env.local` — see `frontend/.env.local.example`)
+
+| Variable | Required | Example Placeholder / Description |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_API_URL` | Yes | `http://localhost:8000` (production: `https://resilens-ai-backend.onrender.com`) |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Yes | `your_firebase_web_api_key` |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Yes | `your_project.firebaseapp.com` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Yes | `your_firebase_project_id` |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Yes | `your_project.firebasestorage.app` |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Yes | `your_messaging_sender_id` |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | Yes | `your_firebase_app_id` |
+
+Never expose service account JSON files or backend secrets via `NEXT_PUBLIC_*` variables.
+
+---
+
+## API Endpoint Documentation
+
+All authenticated endpoints require `Authorization: Bearer <jwt>`, filter records by `current_user["id"]`, and return `Cache-Control: no-store, no-cache, must-revalidate, private`.
+
+| Method | Endpoint | Auth | Rate Limit | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Public | — | Reports API readiness, MongoDB ping status, and ML artifact status. |
+| `POST` | `/signup` | Public | `10 / 60s` (IP) | Creates an email/password account and issues an `HS256` JWT. |
+| `POST` | `/login` | Public | `15 / 60s` (IP) | Authenticates email/password credentials and returns a JWT. |
+| `POST` | `/google-login` | Public | `20 / 60s` (IP) | Verifies a Firebase `idToken` (`check_revoked=True`) and issues a JWT. |
+| `GET` | `/me` | Bearer | — | Returns sanitized `UserResponse` for the current user. |
+| `POST` | `/analyze` | Bearer | `20 / 60s` (User) | Uploads `.pdf`/`.docx`/`.txt` + `job_description` + `analysis_mode` (`standard`/`deep`), stores file in GridFS, saves & returns analysis metrics. |
+| `GET` | `/history` | Bearer | — | Lists up to `100` recent analysis records owned by the authenticated user. |
+| `GET` | `/stats` | Bearer | — | Computes user-specific counts, average compatibility, baseline counts, and 5 recent analyses. |
+| `GET` | `/analyses/{analysis_id}/resume` | Bearer | — | Streams the original resume file from private GridFS (`404` on unowned/legacy/missing IDs). |
+| `GET` | `/analyses/{analysis_id}/report` | Bearer | — | Generates and streams an in-memory A4 PDF report (`application/pdf`). |
+| `DELETE` | `/analyses/{analysis_id}` | Bearer | — | Deletes an owned analysis record and its linked GridFS file. |
+| `POST` | `/chat` | Bearer | `30 / 60s` (User) | Runs OpenRouter recruiter chat with server-verified `analysisId` metrics and skill-count check. |
+
+---
+
+## Testing and Verification
+
+### Backend Automated Suite (`23` Tests)
+
+All backend tests run offline using isolated synthetic resumes/job descriptions and mocked MongoDB, Firebase Admin, and OpenRouter clients:
 
 ```bash
 python -m py_compile backend/main.py backend/report_service.py backend/models.py backend/auth.py backend/firebase_auth.py backend/matcher.py
 python -m pytest backend/tests/ -v
 ```
 
-Run frontend TypeScript, ESLint, and production static export verification from `frontend/`:
+Test coverage across the 4 suites:
+- [`backend/tests/test_firebase_auth.py`](backend/tests/test_firebase_auth.py) (`4` tests): valid Google login, user reuse, JWT renewal, legacy Google user migration, revoked/disabled/wrong-project token rejection, provider conflict safety.
+- [`backend/tests/test_phase2_security_and_auth.py`](backend/tests/test_phase2_security_and_auth.py) (`6` tests): `/health`, signup/login/`/me`, JWT validation, cross-user & legacy isolation, path-traversal prevention, upload bounds & PDF/DOCX/TXT extraction.
+- [`backend/tests/test_phase3_matching_and_ai.py`](backend/tests/test_phase3_matching_and_ai.py) (`9` tests): relevant vs. irrelevant resumes, skill boundaries (`Java` vs. `JavaScript`, `C` vs. `C++`), dynamic weight redistribution, empty vocabulary safety, uninflated baseline probability, DOCX table parsing, PII redaction, OpenRouter fallback/timeout/empty-reasoning handling, chatbot ownership checks.
+- [`backend/tests/test_phase5_reports_and_consistency.py`](backend/tests/test_phase5_reports_and_consistency.py) (`4` tests): fractional weight formatting, filename sanitization, PDF security/ownership/`Cache-Control: no-store` headers, multi-page & legacy PDFs, chatbot metric consistency.
+
+### Frontend Dependency, Type, Lint & Build Checks
+
+Run inside `frontend/` (do not run `next build` concurrently with `next dev`):
 
 ```bash
+npm ls postcss
+npm audit
+npm audit --omit=dev
 npx tsc --noEmit
 npm run lint
 npm run build
@@ -304,74 +564,74 @@ npm run build
 
 ## Render Deployment
 
-ResiLens AI deploys as two Render services from the same repository:
-
 ### 1. Backend Web Service (`https://resilens-ai-backend.onrender.com`)
 
-| Setting | Value |
+| Setting | Configuration |
 | :--- | :--- |
 | Service Type | Web Service (Python) |
 | Root Directory | `backend` |
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/health` |
-| Secret File | Upload Firebase Admin service account JSON as `firebase-admin.json` (mounted at `/etc/secrets/firebase-admin.json`) |
+| Secret File | Upload Firebase service account JSON as `firebase-admin.json` (mounted at `/etc/secrets/firebase-admin.json`) |
 
-**Backend Environment Variables:**
-- `PYTHON_VERSION` = `3.12.6` (matches pickled `scikit-learn` artifact compatibility)
-- `MONGO_URI` = your MongoDB Atlas SRV URI (allow Render egress / `0.0.0.0/0` in Atlas Network Access)
-- `OPENROUTER_API_KEY` = your OpenRouter API key
-- `JWT_SECRET_KEY` = random 32+ character secret
-- `JWT_EXPIRE_HOURS` = `24`
-- `ALLOWED_ORIGINS` = `https://resilens-ai-frontend.onrender.com`
-- `FIREBASE_PROJECT_ID` = your Firebase project ID (e.g. `resilens-ai-4c457`)
-- `GOOGLE_APPLICATION_CREDENTIALS` = `/etc/secrets/firebase-admin.json`
-- Optional: `OPENROUTER_MODEL` (`openrouter/auto`), `OPENROUTER_TIMEOUT_SECONDS` (`25`), `OPENROUTER_SITE_URL` (`https://resilens-ai-frontend.onrender.com`)
+Required environment variables: `PYTHON_VERSION=3.12.6`, `MONGO_URI`, `OPENROUTER_API_KEY`, `JWT_SECRET_KEY`, `JWT_EXPIRE_HOURS=24`, `ALLOWED_ORIGINS=https://resilens-ai-frontend.onrender.com`, `FIREBASE_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/firebase-admin.json`. Ensure MongoDB Atlas Network Access permits Render outbound connections.
 
 ### 2. Frontend Static Site (`https://resilens-ai-frontend.onrender.com`)
 
-| Setting | Value |
+| Setting | Configuration |
 | :--- | :--- |
 | Service Type | Static Site |
 | Root Directory | `frontend` |
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `out` |
 
-**Frontend Environment Variables:**
-- `NODE_VERSION` = `24.24.0` (Render's supported Node.js 24 LTS default through April 2028; `26.x` Active LTS also compatible)
-- `NEXT_PUBLIC_API_URL` = `https://resilens-ai-backend.onrender.com`
-- `NEXT_PUBLIC_FIREBASE_API_KEY`
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-- `NEXT_PUBLIC_FIREBASE_APP_ID`
-
-Add `resilens-ai-frontend.onrender.com` to **Firebase Console → Authentication → Settings → Authorized domains**. Because `next.config.ts` sets `trailingSlash: true`, direct route refreshes (`/dashboard`, `/results`, `/history`, `/profile`, `/login`) resolve to `<route>/index.html` cleanly on static hosting.
+Required environment variables: `NODE_VERSION=24.24.0`, `NEXT_PUBLIC_API_URL=https://resilens-ai-backend.onrender.com`, and all `NEXT_PUBLIC_FIREBASE_*` web config values. Register `resilens-ai-frontend.onrender.com` under **Firebase Console → Authentication → Settings → Authorized domains**. Direct URL visits and refreshes (`/dashboard`, `/results`, `/history`, `/profile`, `/login`) resolve natively via `trailingSlash: true`.
 
 ---
 
-## Limitations & Responsible AI
+## Security and Privacy Considerations
 
-- **Heuristic Compatibility:** Skills matching uses a curated technical taxonomy and regex rules; niche tools or unusual abbreviations may be missed, and TF-IDF similarity reflects lexical overlap rather than deep semantic reasoning.
-- **Experimental ML Baseline:** The bundled Logistic Regression model (`model.pkl` / `vectorizer.pkl`) was trained on 60 sample documents; its probability output is uncalibrated and kept strictly separate from JD compatibility.
-- **Session Revocation Window:** Revoking a Firebase session blocks future `/google-login` token exchanges (`check_revoked=True`), while already-issued `HS256` application JWTs remain valid until their configured `JWT_EXPIRE_HOURS` expiration (default 24 hours).
-- **Rate Limiter Scope:** The built-in rate limiter is in-memory per FastAPI worker instance.
-- **External AI Data Handling:** PII redaction strips emails, phone numbers, URLs, and `@handles` before calling OpenRouter, but recruiters should avoid uploading sensitive unredacted candidate data without consent.
+- **No Insecure Secret Fallbacks:** Missing `JWT_SECRET_KEY` (<16 chars) or Firebase credentials fail closed (`500`/`503`) instead of accepting unsigned tokens.
+- **No Unauthenticated Cache Leakage:** Sensitive API and binary file/PDF routes set `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, and `X-Content-Type-Options: nosniff`.
+- **PII Minimization & Prompt Safety:** Candidate emails, phone numbers, URLs, and `@handles` are scrubbed before OpenRouter API calls (`redact_pii_for_ai`), and untrusted text is wrapped in data tags to resist prompt injection.
+- **Diagnostic Privacy:** Server logs for OpenRouter errors record only HTTP status category and exception class names—never API keys, tokens, or resume text.
 
 ---
 
-## Future Scope
+## Known Limitations
 
-- Semantic embeddings for deeper cross-phrasing job-description similarity.
-- Server-side JWT blocklist / refresh revocation store for immediate session invalidation across instances.
-- Redis-backed distributed rate limiting for multi-worker deployments.
-- Expanded, representative benchmark datasets and fairness evaluations before any predictive modeling upgrade.
+- **Token Revocation Window:** Revoking a Firebase account blocks future `/google-login` token exchanges immediately (`check_revoked=True`), whereas already-issued application `HS256` JWTs remain valid until their `JWT_EXPIRE_HOURS` expiration (`24h` default) because there is no server-side JWT blocklist.
+- **Taxonomy & Lexical Matching Scope:** Skill matching depends on curated regex rules (`73` skills) and TF-IDF cosine similarity reflects lexical overlap rather than deep semantic understanding.
+- **In-Memory Rate Limiter:** Rate-limit buckets are tracked per worker instance rather than shared across distributed replicas.
+- **Experimental ML Baseline:** The bundled Logistic Regression classifier (`model.pkl`) was trained on `60` sample text files and produces uncalibrated scores unsuitable for automated hiring decisions.
+- **Live Production Acceptance Pending:** Although automated offline regression tests (`23` backend tests), Next.js `15.5.31` static builds, `npm audit` (`0` vulnerabilities), and headless browser smoke checks passed locally and Render deployment succeeded, full end-to-end live acceptance testing on the hosted Render URLs remains pending.
+
+---
+
+## Future Improvements
+
+- Add semantic embedding similarity alongside TF-IDF lexical matching and expand domain-specific skill taxonomies.
+- Introduce a Redis-backed JWT revocation list and distributed rate limiter for multi-worker horizontal scaling.
+- Conduct full live production acceptance testing across Google Sign-In, Atlas GridFS persistence, OpenRouter latency, and PDF downloads on Render.
+- Curate an evaluated, bias-audited dataset before replacing or retraining the experimental baseline classifier.
 
 ---
 
 ## Author
 
-**Aradhya Sharma** — [GitHub Profile](https://github.com/aradhyasharma07) · [ResiLens AI Repository](https://github.com/aradhyasharma07/ResiLens-AI)
+**Aradhya Sharma**
 
-*(No standalone `LICENSE` file is currently included in this repository; add an explicit open-source license before public redistribution if desired.)*
+- GitHub: [@aradhyasharma07](https://github.com/aradhyasharma07)
+- Repository: [https://github.com/aradhyasharma07/ResiLens-AI](https://github.com/aradhyasharma07/ResiLens-AI)
+
+---
+
+## License
+
+ResiLens AI original source code is released under the [MIT License](LICENSE) (`Copyright (c) 2026 Aradhya Sharma`).
+
+### Third-Party Attributions & Licenses
+
+- **React Bits (`Grainient`, `Aurora`, `Silk`):** The WebGL2 shader background components in `frontend/app/components/backgrounds/Grainient.{jsx,css}`, `Aurora.{jsx,css}`, and `Silk.{jsx,css}` originate from [React Bits](https://reactbits.dev/) ([`DavidHDev/react-bits`](https://github.com/DavidHDev/react-bits)) and remain subject to React Bits' upstream **MIT + Commons Clause** license terms (freely usable within applications and websites with attribution; standalone resale, sublicensing, or redistribution as a component library/template pack is prohibited). They are excluded from ResiLens AI's MIT License grant.
+- **Open-Source Packages & Fonts:** All npm and PyPI dependencies declared in `frontend/package.json` and `backend/requirements.txt`, along with Google Fonts (`Cormorant Garamond`, `Outfit`, `JetBrains Mono`) and built-in ReportLab PDF fonts, remain under their respective open-source licenses.
