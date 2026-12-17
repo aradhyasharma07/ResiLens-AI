@@ -7,8 +7,6 @@ from typing import Any
 
 import jwt
 from fastapi import HTTPException, status
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token as google_id_token
 
 JWT_ALGORITHM = "HS256"
 DEFAULT_JWT_EXPIRE_HOURS = 24
@@ -66,49 +64,6 @@ def decode_access_token(token: str) -> dict[str, Any]:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication token.",
         )
-
-
-def verify_google_credential(credential: str) -> dict[str, str]:
-    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
-    if not client_id:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Google authentication is not configured.",
-        )
-
-    try:
-        idinfo = google_id_token.verify_oauth2_token(
-            credential,
-            google_requests.Request(),
-            client_id,
-        )
-    except Exception:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired Google credential.",
-        )
-
-    issuer = idinfo.get("iss")
-    if issuer not in ("accounts.google.com", "https://accounts.google.com"):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid Google token issuer.",
-        )
-
-    email = (idinfo.get("email") or "").strip().lower()
-    email_verified = idinfo.get("email_verified", False)
-    if not email or not email_verified:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Google account email is not verified.",
-        )
-
-    return {
-        "email": email,
-        "name": (idinfo.get("name") or email.split("@")[0]).strip(),
-        "picture": (idinfo.get("picture") or "").strip(),
-        "googleSub": str(idinfo.get("sub") or ""),
-    }
 
 
 class RateLimiter:

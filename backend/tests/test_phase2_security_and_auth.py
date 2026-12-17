@@ -19,7 +19,7 @@ if BACKEND_DIR not in sys.path:
 os.environ["MONGO_URI"] = ""
 os.environ["OPENROUTER_API_KEY"] = ""
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-super-secret-jwt-key-32bytes")
-os.environ.setdefault("GOOGLE_CLIENT_ID", "test-google-client-id.apps.googleusercontent.com")
+os.environ.setdefault("FIREBASE_PROJECT_ID", "resilens-ai-test-project")
 
 import main  # noqa: E402
 
@@ -140,7 +140,15 @@ def test_env(monkeypatch):
     monkeypatch.setattr(main, "collection", fake_analyses)
     monkeypatch.setattr(main, "fs", fake_fs)
     monkeypatch.setattr(main, "mongo_client", fake_mongo)
-    monkeypatch.setattr(main, "get_ai_feedback", lambda *_args, **_kwargs: "Synthetic AI feedback.")
+    monkeypatch.setattr(
+        main,
+        "get_ai_feedback",
+        lambda *_args, **_kwargs: {
+            "text": "Synthetic AI feedback.",
+            "source": "ai",
+            "model": "mock-model",
+        },
+    )
     main.rate_limiter.reset()
 
     client = TestClient(main.app)
@@ -332,22 +340,32 @@ def test_user_isolation_legacy_records_and_path_traversal(test_env):
 def test_google_login_verification_and_account_linking_safety(test_env):
     client, _, _, _ = test_env
 
-    # Invalid Google token rejected
-    with patch("auth.google_id_token.verify_oauth2_token", side_effect=ValueError("bad token")):
-        bad_res = client.post("/google-login", json={"credential": "invalid-google-token"})
+    # Invalid Firebase Google token rejected
+    with patch("firebase_auth.get_firebase_app", return_value="mock-app"), patch(
+        "firebase_auth.fb_auth.verify_id_token", side_effect=ValueError("bad token")
+    ):
+        bad_res = client.post(
+            "/google-login", json={"idToken": "invalid-firebase-id-token-value"}
+        )
         assert bad_res.status_code == 401
 
-    # Valid mocked Google token creates user and returns app JWT
+    # Valid mocked Firebase Google token creates user and returns app JWT
     mocked_claims = {
-        "iss": "https://accounts.google.com",
+        "aud": "resilens-ai-test-project",
+        "iss": "https://securetoken.google.com/resilens-ai-test-project",
+        "uid": "firebase-uid-123",
         "email": "guser@example.com",
         "email_verified": True,
         "name": "Google User",
         "picture": "https://example.com/pic.png",
-        "sub": "google-sub-123",
+        "firebase": {"sign_in_provider": "google.com"},
     }
-    with patch("auth.google_id_token.verify_oauth2_token", return_value=mocked_claims):
-        ok_res = client.post("/google-login", json={"credential": "valid-mock-google-token"})
+    with patch("firebase_auth.get_firebase_app", return_value="mock-app"), patch(
+        "firebase_auth.fb_auth.verify_id_token", return_value=mocked_claims
+    ):
+        ok_res = client.post(
+            "/google-login", json={"idToken": "valid-mock-firebase-id-token-value"}
+        )
         assert ok_res.status_code == 200
         body = ok_res.json()
         assert body["access_token"]
@@ -356,14 +374,20 @@ def test_google_login_verification_and_account_linking_safety(test_env):
     # Existing email/password user cannot be auto-linked via Google login
     _signup_user(client, "Email User", "emailonly@example.com")
     email_only_claims = {
-        "iss": "https://accounts.google.com",
+        "aud": "resilens-ai-test-project",
+        "iss": "https://securetoken.google.com/resilens-ai-test-project",
+        "uid": "firebase-uid-999",
         "email": "emailonly@example.com",
         "email_verified": True,
         "name": "Email User",
-        "sub": "google-sub-999",
+        "firebase": {"sign_in_provider": "google.com"},
     }
-    with patch("auth.google_id_token.verify_oauth2_token", return_value=email_only_claims):
-        conflict_res = client.post("/google-login", json={"credential": "valid-mock-google-token"})
+    with patch("firebase_auth.get_firebase_app", return_value="mock-app"), patch(
+        "firebase_auth.fb_auth.verify_id_token", return_value=email_only_claims
+    ):
+        conflict_res = client.post(
+            "/google-login", json={"idToken": "valid-mock-firebase-id-token-value"}
+        )
         assert conflict_res.status_code == 409
 
 

@@ -1,4 +1,14 @@
 node_modules/
 venv/
+.venv/
 __pycache__/
+.pytest_cache/
 .env
+.env.*
+!.env.example
+!.env.local.example
+*firebase-admin*.json
+firebase-admin.json
+frontend/.next/
+frontend/out/
+backend/uploaded_resumes/

@@ -41,8 +41,8 @@ class LoginModel(BaseModel):
         return normalize_email(v)
 
 
-class GoogleLoginModel(BaseModel):
-    credential: str = Field(..., min_length=10)
+class FirebaseGoogleLoginModel(BaseModel):
+    idToken: str = Field(..., min_length=20)
 
 
 class ChatMessageItem(BaseModel):

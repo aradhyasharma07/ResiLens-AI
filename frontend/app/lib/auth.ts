@@ -1,3 +1,5 @@
+import { signOutFirebase } from "./firebase";
+
 export type AuthUser = {
   id: string;
   name: string;
@@ -46,6 +48,29 @@ export function clearAuthSession(): void {
   sessionStorage.removeItem(CHAT_MESSAGES_KEY);
 }
 
+export async function logoutSession(): Promise<void> {
+  await signOutFirebase();
+  clearAuthSession();
+}
+
 export function isAuthenticated(): boolean {
   return Boolean(getAccessToken() && getStoredUser());
+}
+
+export function isJwtExpiredOrExpiring(
+  token: string,
+  bufferSeconds = 60
+): boolean {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== "number") return true;
+    const nowSec = Math.floor(Date.now() / 1000);
+    return payload.exp - nowSec <= bufferSeconds;
+  } catch {
+    return true;
+  }
 }

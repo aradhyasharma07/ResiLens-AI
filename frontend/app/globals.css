@@ -1,8 +1,39 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #F8F7F4;
-  --foreground: #111110;
+  --bg-app: #f8f7f3;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1efe8;
+  --bg-elevated: #fcfcf9;
+  --border-subtle: #e4dfd4;
+  --border-strong: #cfc8b8;
+  --text-primary: #111613;
+  --text-secondary: #4e5650;
+  --text-muted: #6f7771;
+  --brand: #1c6b4a;
+  --brand-hover: #14563a;
+  --brand-soft: #e7f5eb;
+  --brand-border: rgba(28, 107, 74, 0.24);
+  --brand-contrast: #176b47;
+}
+
+.dark {
+  --bg-app: #0a1511;
+  --bg-surface: #10201a;
+  --bg-subtle: #152b23;
+  --bg-elevated: #142720;
+  --border-subtle: #1f3b30;
+  --border-strong: #2d5344;
+  --text-primary: #f4f7f5;
+  --text-secondary: #bdd0c6;
+  --text-muted: #8aa598;
+  --brand: #2d9e6e;
+  --brand-hover: #25875d;
+  --brand-soft: rgba(80, 227, 164, 0.14);
+  --brand-border: rgba(80, 227, 164, 0.28);
+  --brand-contrast: #50e3a4;
 }
 
 html {
@@ -10,156 +41,149 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-outfit), sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-outfit), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Luxury Heading */
-.hero-title {
-  font-family: var(--font-cormorant), serif;
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1;
+.hero-title,
+.font-heading {
+  font-family: var(--font-cormorant), Georgia, serif;
+  letter-spacing: -0.02em;
 }
 
-/* Logo Font */
 .luxury-font {
-  font-family: var(--font-cormorant), serif;
+  font-family: var(--font-cormorant), Georgia, serif;
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
 
-/* Mono Font */
 .mono-font {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* =========================
-   PREMIUM GRID BACKGROUND
-========================= */
-
-.grid-background {
+/* Required WebGL Background Layering */
+.hero-section {
   position: relative;
-  background-color: #F8F7F4;
+  isolation: isolate;
   overflow: hidden;
 }
 
-.grid-background::before {
-  content: "";
+.hero-background {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-
-  background-image:
-    linear-gradient(
-      rgba(17, 17, 16, 0.05) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(17, 17, 16, 0.05) 1px,
-      transparent 1px
-    );
-
-  background-size: 60px 60px;
 }
 
-/* Soft luxury glow */
-.grid-background::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      circle at 20% 20%,
-      rgba(28, 107, 74, 0.06),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 80% 70%,
-      rgba(28, 107, 74, 0.04),
-      transparent 30%
-    );
-}
-
-/* Make content appear above grid */
-.content-layer {
+.hero-content {
   position: relative;
   z-index: 2;
 }
 
-/* Smooth animation */
-@keyframes bgMove {
-  0% {
-    transform: translate(0px, 0px);
-  }
+.hero-fallback-light {
+  background: linear-gradient(135deg, #fdfcf8 0%, #e7f5eb 38%, #c2e7d1 72%, #83c8a3 100%);
+}
 
-  50% {
-    transform: translate(-20px, 20px);
-  }
+.hero-fallback-dark {
+  background: linear-gradient(145deg, #0a241c 0%, #103d2d 55%, #0b2d25 100%);
+}
 
-  100% {
-    transform: translate(0px, 0px);
+.auth-silk-fallback {
+  background: linear-gradient(145deg, #0f382a 0%, #1d6b4c 52%, #113a2d 100%);
+}
+
+/* Subtle emerald tint for internal workspace */
+.workspace-ambient {
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(28, 107, 74, 0.06), transparent 36%),
+    radial-gradient(circle at 90% 10%, rgba(62, 158, 117, 0.05), transparent 34%);
+}
+
+.dark .workspace-ambient {
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(80, 227, 164, 0.09), transparent 38%),
+    radial-gradient(circle at 88% 8%, rgba(28, 155, 131, 0.08), transparent 34%);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.animate-bgMove {
-  animation: bgMove 8s ease-in-out infinite;
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up-1 {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.animate-fade-up-2 {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1efe9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cfc9bd;
-  border-radius: 999px;
+  background: var(--border-strong);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b8b1a2;
+  background: var(--text-muted);
 }
 
-/* Input cleanup */
-input,
-textarea,
-button {
-  outline: none;
-}
-
-/* Selection */
 ::selection {
-  background: rgba(28, 107, 74, 0.18);
-}
-
-/* Smooth transitions */
-* {
-  transition: all 0.2s ease;
+  background: rgba(28, 107, 74, 0.22);
 }
 
 button,
 a,
-[role="button"],
-input[type="submit"],
-input[type="button"],
-.clickable {
+[role="button"] {
   cursor: pointer;
 }
 
-button,
-a {
-  transition: all 0.1s ease;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

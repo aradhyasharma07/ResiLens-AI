@@ -4,9 +4,11 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import httpx
 import pytest
 from docx import Document
 from fastapi.testclient import TestClient
+from openai import APITimeoutError
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BACKEND_DIR not in sys.path:
@@ -15,7 +17,6 @@ if BACKEND_DIR not in sys.path:
 os.environ["MONGO_URI"] = ""
 os.environ["OPENROUTER_API_KEY"] = ""
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-super-secret-jwt-key-32bytes")
-os.environ.setdefault("GOOGLE_CLIENT_ID", "test-google-client-id.apps.googleusercontent.com")
 
 import main  # noqa: E402
 from matcher import (  # noqa: E402
@@ -198,6 +199,7 @@ def test_pii_redaction_and_openrouter_fallback_with_modes(phase3_client, monkeyp
     assert std_res.status_code == 200
     std_body = std_res.json()
     assert std_body["overallScore"] is not None
+    assert std_body["feedbackSource"] == "fallback"
     assert "Python" in std_body["matchedSkills"]
     assert "Areas for Human Review" not in std_body["feedback"]
 
@@ -208,34 +210,39 @@ def test_pii_redaction_and_openrouter_fallback_with_modes(phase3_client, monkeyp
         data={"job_description": PYTHON_JD, "analysis_mode": "deep"},
     )
     assert deep_res.status_code == 200
+    assert deep_res.json()["feedbackSource"] == "fallback"
     assert "Areas for Human Review" in deep_res.json()["feedback"]
 
-    # Mocked OpenRouter verifies max_tokens differs between standard and deep
-    captured_tokens: list[int] = []
+    # Mocked OpenRouter verifies reasoning budget, max_tokens, and source tagging
+    captured_calls: list[dict] = []
 
     def fake_create(**kwargs):
-        captured_tokens.append(kwargs["max_tokens"])
+        captured_calls.append(kwargs)
         return SimpleNamespace(
-            choices=[SimpleNamespace(message=SimpleNamespace(content="Mocked AI feedback."))]
+            model="z-ai/glm-5.4",
+            choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content="Mocked AI feedback."))],
         )
 
     fake_ai = MagicMock()
     fake_ai.chat.completions.create.side_effect = fake_create
     monkeypatch.setattr(main, "client_ai", fake_ai)
 
-    phase3_client.post(
+    ai_std = phase3_client.post(
         "/analyze",
         headers=headers,
         files={"file": ("resume.txt", PYTHON_RESUME.encode("utf-8"), "text/plain")},
         data={"job_description": PYTHON_JD, "analysis_mode": "standard"},
     )
-    phase3_client.post(
+    ai_deep = phase3_client.post(
         "/analyze",
         headers=headers,
         files={"file": ("resume.txt", PYTHON_RESUME.encode("utf-8"), "text/plain")},
         data={"job_description": PYTHON_JD, "analysis_mode": "deep"},
     )
-    assert captured_tokens == [320, 650]
+    assert ai_std.json()["feedbackSource"] == "ai"
+    assert ai_deep.json()["feedbackSource"] == "ai"
+    assert [c["max_tokens"] for c in captured_calls] == [1000, 1800]
+    assert all(c["extra_body"] == {"reasoning": {"effort": "low"}} for c in captured_calls)
 
 
 def test_chatbot_context_ownership_protection(phase3_client, monkeypatch):
@@ -280,4 +287,63 @@ def test_chatbot_context_ownership_protection(phase3_client, monkeypatch):
         },
     )
     assert ok_chat.status_code == 200
+    assert ok_chat.json()["aiGenerated"] is True
     assert "Python" in ok_chat.json()["reply"]
+
+
+def test_openrouter_empty_reasoning_content_and_timeout_handling(phase3_client, monkeypatch):
+    token = phase3_client.post(
+        "/signup",
+        json={"name": "Error Tester", "email": "errtest@example.com", "password": "Password123"},
+    ).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Case 1: client_ai is None -> /chat returns 503 with friendly message
+    monkeypatch.setattr(main, "client_ai", None)
+    unconfigured_chat = phase3_client.post(
+        "/chat",
+        headers=headers,
+        json={"message": "Hello"},
+    )
+    assert unconfigured_chat.status_code == 503
+    assert "not configured" in unconfigured_chat.json()["detail"].lower()
+
+    # Case 2: Reasoning model spends all tokens on reasoning and returns content=None
+    empty_ai = MagicMock()
+    empty_ai.chat.completions.create.return_value = SimpleNamespace(
+        model="z-ai/glm-5.4",
+        choices=[SimpleNamespace(finish_reason="length", message=SimpleNamespace(content=None))],
+    )
+    monkeypatch.setattr(main, "client_ai", empty_ai)
+    empty_chat = phase3_client.post(
+        "/chat",
+        headers=headers,
+        json={"message": "Summarize gaps"},
+    )
+    assert empty_chat.status_code == 502
+    assert "empty" not in empty_chat.json()["detail"].lower() or "could not produce" in empty_chat.json()["detail"].lower()
+
+    # Deterministic analysis still succeeds with clear fallback tag
+    analyze_res = phase3_client.post(
+        "/analyze",
+        headers=headers,
+        files={"file": ("resume.txt", PYTHON_RESUME.encode("utf-8"), "text/plain")},
+        data={"job_description": PYTHON_JD, "analysis_mode": "deep"},
+    )
+    assert analyze_res.status_code == 200
+    assert analyze_res.json()["feedbackSource"] == "fallback"
+    assert analyze_res.json()["overallScore"] is not None
+
+    # Case 3: Timeout -> /chat returns 504 cleanly
+    timeout_ai = MagicMock()
+    timeout_ai.chat.completions.create.side_effect = APITimeoutError(
+        request=httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+    )
+    monkeypatch.setattr(main, "client_ai", timeout_ai)
+    timeout_chat = phase3_client.post(
+        "/chat",
+        headers=headers,
+        json={"message": "Summarize gaps"},
+    )
+    assert timeout_chat.status_code == 504
+    assert "timed out" in timeout_chat.json()["detail"].lower()

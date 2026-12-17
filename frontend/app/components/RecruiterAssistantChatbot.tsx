@@ -2,15 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { apiFetch, ApiError } from "../lib/api";
 import {
-  FiMessageSquare,
-  FiSend,
-  FiX,
-  FiLoader,
-} from "react-icons/fi";
-
-import ReactMarkdown from "react-markdown";
+  FileText,
+  Loader2,
+  MessageSquare,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { apiFetch, ApiError } from "../lib/api";
+import MarkdownContent from "./MarkdownContent";
 
 type MessageRole = "assistant" | "user";
 
@@ -24,67 +26,44 @@ type ChatApiResponse = {
   error?: string;
 };
 
-const SESSION_STORAGE_OPEN_KEY =
-  "recruiterAssistantOpen";
-
-const SESSION_STORAGE_MESSAGES_KEY =
-  "recruiterAssistantMessages";
+const SESSION_STORAGE_OPEN_KEY = "recruiterAssistantOpen";
+const SESSION_STORAGE_MESSAGES_KEY = "recruiterAssistantMessages";
 
 const starterMessage: ChatMessage = {
   role: "assistant",
   content:
-    "Hello! I am your ResiLens Recruiter Assistant. Ask me why a candidate was rejected, what skills are missing, or how to improve shortlist quality.",
+    "Hello! I am your ResiLens Recruiter Assistant. Ask me about matched skills, missing requirements, or interview follow-up questions for the active candidate.",
 };
 
 export default function RecruiterAssistantChatbot() {
   const pathname = usePathname();
-
+  const normalizedPath = (pathname || "/").replace(/\/+$/, "") || "/";
   const shouldHideChatbot =
-    pathname === "/" ||
-    pathname === "/login";
+    normalizedPath === "/" ||
+    normalizedPath === "/login" ||
+    normalizedPath === "/login.html" ||
+    normalizedPath === "/index.html";
 
-  const [isOpen, setIsOpen] =
-    useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [activeFileName, setActiveFileName] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([starterMessage]);
 
-  const [input, setInput] =
-    useState("");
-
-  const [isSending, setIsSending] =
-    useState(false);
-
-  const [messages, setMessages] =
-    useState<ChatMessage[]>([
-      starterMessage,
-    ]);
-
-  const containerRef =
-    useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const savedOpen =
-      sessionStorage.getItem(
-        SESSION_STORAGE_OPEN_KEY
-      );
+    setMounted(true);
+    const savedOpen = sessionStorage.getItem(SESSION_STORAGE_OPEN_KEY);
+    const savedMessages = sessionStorage.getItem(SESSION_STORAGE_MESSAGES_KEY);
 
-    const savedMessages =
-      sessionStorage.getItem(
-        SESSION_STORAGE_MESSAGES_KEY
-      );
-
-    if (savedOpen === "1") {
-      setIsOpen(true);
-    }
+    if (savedOpen === "1") setIsOpen(true);
 
     if (savedMessages) {
       try {
-        const parsed = JSON.parse(
-          savedMessages
-        ) as ChatMessage[];
-
-        if (
-          Array.isArray(parsed) &&
-          parsed.length > 0
-        ) {
+        const parsed = JSON.parse(savedMessages) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
           setMessages(parsed);
         }
       } catch {
@@ -94,10 +73,21 @@ export default function RecruiterAssistantChatbot() {
   }, []);
 
   useEffect(() => {
-    sessionStorage.setItem(
-      SESSION_STORAGE_OPEN_KEY,
-      isOpen ? "1" : "0"
-    );
+    const raw = localStorage.getItem("latestResult");
+    if (!raw) {
+      setActiveFileName(null);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw) as { fileName?: string; _id?: string };
+      setActiveFileName(parsed._id && parsed.fileName ? parsed.fileName : null);
+    } catch {
+      setActiveFileName(null);
+    }
+  }, [pathname, isOpen]);
+
+  useEffect(() => {
+    sessionStorage.setItem(SESSION_STORAGE_OPEN_KEY, isOpen ? "1" : "0");
   }, [isOpen]);
 
   useEffect(() => {
@@ -109,17 +99,18 @@ export default function RecruiterAssistantChatbot() {
 
   useEffect(() => {
     if (!containerRef.current) return;
-
-    containerRef.current.scrollTop =
-      containerRef.current.scrollHeight;
-  }, [messages, isOpen]);
+    const el = containerRef.current;
+    requestAnimationFrame(() => {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    });
+  }, [messages, isSending, isOpen]);
 
   const quickPrompts = useMemo(
     () => [
-      "Why was this candidate rejected?",
+      "Summarize candidate strengths and gaps.",
       "What skills are missing for this role?",
-      "Suggest resume improvements before interview.",
-      "What interview questions should I ask for this candidate?",
+      "Suggest technical interview questions.",
+      "What needs human verification?",
     ],
     []
   );
@@ -135,30 +126,22 @@ export default function RecruiterAssistantChatbot() {
     }
   };
 
-  const sendMessage = async (
-    rawMessage: string
-  ) => {
-    const message =
-      rawMessage.trim();
+  const handleClear = () => {
+    setMessages([starterMessage]);
+    sessionStorage.setItem(
+      SESSION_STORAGE_MESSAGES_KEY,
+      JSON.stringify([starterMessage])
+    );
+  };
 
-    if (!message || isSending)
-      return;
+  const sendMessage = async (rawMessage: string) => {
+    const message = rawMessage.trim();
+    if (!message || isSending) return;
 
-    const userMessage: ChatMessage =
-      {
-        role: "user",
-        content: message,
-      };
-
-    const nextMessages = [
-      ...messages,
-      userMessage,
-    ];
-
+    const userMessage: ChatMessage = { role: "user", content: message };
+    const nextMessages = [...messages, userMessage];
     setMessages(nextMessages);
-
     setInput("");
-
     setIsSending(true);
 
     try {
@@ -171,25 +154,13 @@ export default function RecruiterAssistantChatbot() {
         }),
       });
 
-      if (data.error) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content:
-              data.error ||
-              "I could not process that request right now.",
-          },
-        ]);
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: data.reply || "No response generated.",
-          },
-        ]);
-      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: data.error || data.reply || "No response generated.",
+        },
+      ]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -206,226 +177,154 @@ export default function RecruiterAssistantChatbot() {
     }
   };
 
-  if (shouldHideChatbot)
-    return null;
+  if (!mounted || shouldHideChatbot) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-[1200]">
-      <div
-        className={`mb-4 w-[380px] max-w-[calc(100vw-2rem)] origin-bottom-right transition-all duration-300 ease-out ${
-          isOpen
-            ? "translate-y-0 scale-100 opacity-100 pointer-events-auto"
-            : "translate-y-6 scale-95 opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="overflow-hidden rounded-[26px] border border-black/10 bg-[#fcfcf8] shadow-[0_24px_80px_rgba(17,17,16,0.14)] backdrop-blur-sm">
-          <div className="bg-black px-5 py-4 text-white">
-            <p className="text-sm uppercase tracking-[0.18em] text-[#9ad3b8]">
-              Recruiter Assistant
-            </p>
+    <div className="fixed bottom-5 right-5 z-50">
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label="Recruiter Assistant"
+          className="mb-3 w-[calc(100vw-2rem)] sm:w-[385px] overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-[#0F2C21] via-[#143D2D] to-[#17523B] px-4 py-3.5 text-white">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1C6B4A]">
+                <Sparkles className="h-4 w-4 text-[#6EE7B7]" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="hero-title text-xl font-medium leading-none">
+                  ResiLens Assistant
+                </h3>
+                {activeFileName ? (
+                  <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-[#6EE7B7]">
+                    <FileText className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{activeFileName}</span>
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] text-[#A8B5AE]">
+                    Recruiter screening guidance
+                  </p>
+                )}
+              </div>
+            </div>
 
-            <h3 className="hero-title text-3xl leading-none">
-              🤖 ResiL Bot
-            </h3>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleClear}
+                title="Clear conversation"
+                aria-label="Clear conversation"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A8B5AE] hover:bg-white/10 hover:text-white"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                title="Close assistant"
+                aria-label="Close assistant"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#A8B5AE] hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
+          {/* Messages */}
           <div
             ref={containerRef}
-            className="max-h-[500px] space-y-4 overflow-y-auto px-4 py-4"
+            className="max-h-[380px] space-y-3 overflow-y-auto bg-[var(--bg-app)] p-4"
           >
-            {messages.map(
-              (msg, idx) => (
+            {messages.map((msg, idx) => (
+              <div
+                key={`${msg.role}-${idx}`}
+                className={`flex ${
+                  msg.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
                 <div
-                  key={`${msg.role}-${idx}`}
-                  className={`flex ${
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed overflow-hidden ${
                     msg.role === "user"
-                      ? "justify-end"
-                      : "justify-start"
+                      ? "rounded-br-sm bg-[#1C6B4A] text-white"
+                      : "rounded-bl-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                   }`}
                 >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      msg.role ===
-                      "user"
-                        ? "rounded-br-md bg-[#1c6b4a] text-white"
-                        : "rounded-bl-md border border-black/10 bg-white text-[#1f1f1c]"
-                    }`}
-                  >
-                    <ReactMarkdown
-                      components={{
-                        p: ({
-                          children,
-                        }) => (
-                          <p className="mb-2 leading-7">
-                            {
-                              children
-                            }
-                          </p>
-                        ),
-
-                        strong: ({
-                          children,
-                        }) => (
-                          <strong className="font-semibold text-black">
-                            {
-                              children
-                            }
-                          </strong>
-                        ),
-
-                        ul: ({
-                          children,
-                        }) => (
-                          <ul className="mb-2 ml-4 list-disc">
-                            {
-                              children
-                            }
-                          </ul>
-                        ),
-
-                        ol: ({
-                          children,
-                        }) => (
-                          <ol className="mb-2 ml-4 list-decimal">
-                            {
-                              children
-                            }
-                          </ol>
-                        ),
-
-                        li: ({
-                          children,
-                        }) => (
-                          <li className="mb-1">
-                            {
-                              children
-                            }
-                          </li>
-                        ),
-
-                        code: ({
-                          children,
-                        }) => (
-                          <code className="rounded bg-black/5 px-1 py-0.5 text-xs">
-                            {
-                              children
-                            }
-                          </code>
-                        ),
-                      }}
-                    >
-                      {msg.content}
-                    </ReactMarkdown>
-                  </div>
+                  <MarkdownContent
+                    content={msg.content}
+                    variant="chat"
+                    inverse={msg.role === "user"}
+                  />
                 </div>
-              )
-            )}
+              </div>
+            ))}
 
             {isSending && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-black/10 bg-white px-4 py-3 text-sm text-[#4b4b4a]">
-                  <span className="animate-spin">
-                    <FiLoader />
-                  </span>
-
-                  Thinking...
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand-contrast)]" />
+                  <span>Thinking...</span>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="border-t border-black/5 px-4 py-3">
-            <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
-              {quickPrompts.map(
-                (prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() =>
-                      sendMessage(
-                        prompt
-                      )
-                    }
-                    disabled={
-                      isSending
-                    }
-                    className="whitespace-nowrap rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-[#444] hover:border-[#1c6b4a] hover:text-[#1c6b4a] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {prompt}
-                  </button>
-                )
-              )}
+          {/* Input & Quick Prompts */}
+          <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+            <div className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">
+              {quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => void sendMessage(prompt)}
+                  disabled={isSending}
+                  className="whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[#1C6B4A] hover:text-[var(--brand-contrast)] disabled:opacity-50"
+                >
+                  {prompt}
+                </button>
+              ))}
             </div>
 
-            <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-white px-3 py-2">
+            <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 py-1.5">
               <input
                 type="text"
                 value={input}
-                onChange={(e) =>
-                  setInput(
-                    e.target.value
-                  )
-                }
+                onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (
-                    e.key ===
-                    "Enter"
-                  ) {
+                  if (e.key === "Enter") {
                     e.preventDefault();
-
-                    void sendMessage(
-                      input
-                    );
+                    void sendMessage(input);
                   }
                 }}
-                placeholder="Ask about candidate quality, fit, or interview strategy..."
-                className="w-full bg-transparent text-sm outline-none placeholder:text-[#8b8b88]"
+                placeholder="Ask about candidate fit or interview questions..."
+                className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
               />
-
               <button
                 type="button"
-                onClick={() =>
-                  void sendMessage(
-                    input
-                  )
-                }
-                disabled={
-                  isSending ||
-                  !input.trim()
-                }
-                className="grid h-9 w-9 place-items-center rounded-full bg-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={() => void sendMessage(input)}
+                disabled={isSending || !input.trim()}
+                aria-label="Send message"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1C6B4A] text-white hover:bg-[#14563A] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <FiSend />
+                <Send className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
+      {/* Floating Launcher */}
       <button
         type="button"
-        onClick={() =>
-          setIsOpen(
-            (prev) => !prev
-          )
-        }
-        className="group ml-auto flex h-16 w-16 items-center justify-center rounded-full bg-black text-white shadow-[0_14px_40px_rgba(17,17,16,0.28)] transition-all duration-300 hover:scale-105"
-        aria-label={
-          isOpen
-            ? "Close recruiter assistant"
-            : "Open recruiter assistant"
-        }
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label={isOpen ? "Close recruiter assistant" : "Open recruiter assistant"}
+        className="ml-auto flex h-13 w-13 items-center justify-center rounded-full bg-gradient-to-r from-[#176B47] to-[#238A5E] text-white shadow-lg transition-transform hover:scale-105 hover:from-[#14563A] hover:to-[#1C6B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C6B4A] focus-visible:ring-offset-2"
       >
-        <span className="absolute h-16 w-16 rounded-full border border-[#1c6b4a]/40 opacity-80 transition-transform duration-500 group-hover:scale-125" />
-
         {isOpen ? (
-          <span className="relative text-2xl">
-            <FiX />
-          </span>
+          <X className="h-5 w-5" />
         ) : (
-          <span className="relative text-2xl">
-            <FiMessageSquare />
-          </span>
+          <MessageSquare className="h-5 w-5" />
         )}
       </button>
     </div>

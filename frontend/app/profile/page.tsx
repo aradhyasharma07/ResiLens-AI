@@ -1,26 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Loader2,
+  LogOut,
+  Monitor,
+  Moon,
+  ShieldCheck,
+  Sun,
+} from "lucide-react";
+import AppShell from "../components/AppShell";
+import { ThemePreference, useTheme } from "../components/ThemeProvider";
 import { apiFetch } from "../lib/api";
-import { AuthUser, clearAuthSession, getStoredUser, isAuthenticated, setAuthSession, getAccessToken } from "../lib/auth";
+import {
+  AuthUser,
+  getAccessToken,
+  getStoredUser,
+  isAuthenticated,
+  logoutSession,
+  setAuthSession,
+} from "../lib/auth";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
+
+  const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [totalAnalyses, setTotalAnalyses] = useState(0);
+  const [avgCompatibility, setAvgCompatibility] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated()) {
       router.replace("/login");
       return;
     }
-
-    const savedUser = getStoredUser();
-    if (savedUser) {
-      setUser(savedUser);
-    }
-
+    setUser(getStoredUser());
+    setAuthReady(true);
     void loadProfileAndStats();
   }, [router]);
 
@@ -28,221 +45,187 @@ export default function ProfilePage() {
     try {
       const [me, stats] = await Promise.all([
         apiFetch<AuthUser>("/me"),
-        apiFetch<{ totalAnalyses: number }>("/stats"),
+        apiFetch<{ totalAnalyses: number; averageCompatibility: number | null }>(
+          "/stats"
+        ),
       ]);
       setUser(me);
       const token = getAccessToken();
-      if (token) {
-        setAuthSession(token, me);
-      }
+      if (token) setAuthSession(token, me);
       setTotalAnalyses(stats.totalAnalyses || 0);
-    } catch (error) {
-      console.error(error);
+      setAvgCompatibility(stats.averageCompatibility ?? null);
+    } catch {
+      // 401 handled by apiFetch
     }
   };
 
-  const handleLogout = () => {
-    clearAuthSession();
+  const handleLogout = async () => {
+    await logoutSession();
     router.push("/login");
   };
 
-  if (!user) {
+  if (!authReady || !user) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[#F8F7F4]">
-        <p className="text-gray-500 text-lg">
-          Loading profile...
-        </p>
-      </main>
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-app)]">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--brand-contrast)]" />
+      </div>
     );
   }
 
+  const initials = user.name
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase()
+    : "RL";
+
   return (
-    <main className="min-h-screen bg-[#F8F7F4] text-[#111110] pt-28">
+    <AppShell
+      title="Profile & Settings"
+      subtitle="Manage your account details, theme preferences, and active session"
+    >
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Identity Card */}
+        <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 text-center">
+          {user.picture ? (
+            <img
+              src={user.picture}
+              alt={user.name}
+              className="mx-auto h-24 w-24 rounded-full object-cover border border-[var(--border-subtle)]"
+            />
+          ) : (
+            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#1C6B4A] text-3xl font-semibold text-white">
+              {initials}
+            </div>
+          )}
 
-      {/* NAVBAR */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-black/5">
-        <div className="max-w-7xl mx-auto px-10 py-6 flex items-center justify-between">
+          <h2 className="hero-title mt-5 text-3xl font-normal">
+            {user.name}
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {user.email}
+          </p>
 
-          <div
-            onClick={() => router.push("/")}
-            className="text-3xl cursor-pointer luxury-font"
-          >
-            ResiLens
-            <span className="text-[#1C6B4A]">.AI</span>
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-3.5 py-1 text-xs font-medium text-[var(--brand-contrast)]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>{user.loginType} Auth</span>
           </div>
+        </section>
 
-          <div className="flex items-center gap-8 text-sm text-gray-600">
-            <button onClick={() => router.push("/")}>
-              Home
-            </button>
+        {/* Details & Preferences */}
+        <div className="space-y-6 lg:col-span-2">
+          <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h3 className="hero-title text-2xl font-medium mb-4">
+              Account Information
+            </h3>
+            <dl className="grid gap-4 sm:grid-cols-2 text-sm">
+              <div>
+                <dt className="text-xs text-[var(--text-muted)]">Full Name</dt>
+                <dd className="mt-1 font-medium">{user.name}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--text-muted)]">
+                  Email Address
+                </dt>
+                <dd className="mt-1 font-medium">{user.email}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--text-muted)]">Joined</dt>
+                <dd className="mt-1 font-medium">{user.joinedAt}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--text-muted)]">
+                  Authentication Provider
+                </dt>
+                <dd className="mt-1 font-medium">{user.loginType}</dd>
+              </div>
+            </dl>
+          </section>
 
-            <button onClick={() => router.push("/dashboard")}>
-              Analyze
-            </button>
+          <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h3 className="hero-title text-2xl font-medium mb-4">
+              Workspace Summary
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4">
+                <p className="text-xs text-[var(--text-muted)]">
+                  Total Resumes Analyzed
+                </p>
+                <p className="mt-1 hero-title text-3xl font-normal">
+                  {totalAnalyses}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4">
+                <p className="text-xs text-[var(--text-muted)]">
+                  Average JD Compatibility
+                </p>
+                <p className="mt-1 hero-title text-3xl font-normal">
+                  {avgCompatibility != null ? `${avgCompatibility}%` : "Unavailable"}
+                </p>
+              </div>
+            </div>
+          </section>
 
-            <button onClick={() => router.push("/history")}>
-              History
-            </button>
+          <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <h3 className="hero-title text-2xl font-medium mb-1">
+              Appearance
+            </h3>
+            <p className="text-xs text-[var(--text-muted)] mb-4">
+              Choose how ResiLens AI looks on this device.
+            </p>
+            <div className="grid grid-cols-3 gap-3">
+              {(
+                [
+                  { id: "light", label: "Light", icon: Sun },
+                  { id: "dark", label: "Dark", icon: Moon },
+                  { id: "system", label: "System", icon: Monitor },
+                ] as Array<{
+                  id: ThemePreference;
+                  label: string;
+                  icon: typeof Sun;
+                }>
+              ).map((opt) => {
+                const Icon = opt.icon;
+                const active = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTheme(opt.id)}
+                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors ${
+                      active
+                        ? "border-[#1C6B4A] bg-[var(--brand-soft)] text-[var(--brand-contrast)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-app)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-            <button className="text-[#176B47] font-medium">
-              Profile
-            </button>
-          </div>
-
-        </div>
-      </nav>
-
-      <section className="max-w-6xl mx-auto px-8 py-10">
-
-        <p className="text-sm uppercase tracking-[0.2em] text-[#1C6B4A] mb-4">
-          Account
-        </p>
-
-        <h1 className="text-6xl hero-title mb-4">
-          Profile Settings
-        </h1>
-
-        <p className="text-lg text-gray-500 mb-12">
-          Manage your account details and workspace settings.
-        </p>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-
-          {/* LEFT PROFILE CARD */}
-          <div className="bg-white rounded-[32px] border border-black/5 p-8">
-
-            <div className="flex flex-col items-center text-center">
-
-              {user.picture ? (
-                <img
-                  src={user.picture}
-                  alt="Profile"
-                  className="w-28 h-28 rounded-full object-cover mb-6"
-                />
-              ) : (
-                <div className="w-28 h-28 rounded-full bg-[#176B47] text-white flex items-center justify-center text-4xl font-bold mb-6">
-                  {user.name?.charAt(0)}
-                </div>
-              )}
-
-              <h2 className="text-3xl hero-title mb-2">
-                {user.name}
-              </h2>
-
-              <p className="text-gray-500 mb-4">
-                {user.email}
+          <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="hero-title text-2xl font-medium">Session</h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                Signing out clears your JWT token and cached analysis session.
               </p>
-
-              <span className="px-4 py-2 rounded-full bg-[#F4FBF7] text-[#176B47] text-sm">
-                {user.loginType}
-              </span>
-
             </div>
-
-          </div>
-
-          {/* RIGHT DETAILS */}
-          <div className="lg:col-span-2 space-y-8">
-
-            <div className="bg-white rounded-[32px] border border-black/5 p-8">
-
-              <h2 className="text-3xl hero-title mb-6">
-                Personal Details
-              </h2>
-
-              <div className="grid md:grid-cols-2 gap-6">
-
-                <div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    Full Name
-                  </p>
-                  <p className="text-lg font-medium">
-                    {user.name}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    Email Address
-                  </p>
-                  <p className="text-lg font-medium">
-                    {user.email}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    Joined On
-                  </p>
-                  <p className="text-lg font-medium">
-                    {user.joinedAt}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    Login Method
-                  </p>
-                  <p className="text-lg font-medium">
-                    {user.loginType}
-                  </p>
-                </div>
-
-              </div>
-
-            </div>
-
-            <div className="bg-white rounded-[32px] border border-black/5 p-8">
-
-              <h2 className="text-3xl hero-title mb-6">
-                Workspace Summary
-              </h2>
-
-              <div className="grid md:grid-cols-2 gap-6">
-
-                <div>
-                  <p className="text-5xl hero-title">
-                    {totalAnalyses}
-                  </p>
-                  <p className="text-gray-500 mt-2">
-                    Total Resumes Analyzed
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-5xl hero-title">
-                    Standard
-                  </p>
-                  <p className="text-gray-500 mt-2">
-                    Preferred Analysis Mode
-                  </p>
-                </div>
-
-              </div>
-
-            </div>
-
-            <div className="bg-white rounded-[32px] border border-black/5 p-8">
-
-              <h2 className="text-3xl hero-title mb-6">
-                Account Actions
-              </h2>
-
-              <button
-                onClick={handleLogout}
-                className="px-8 py-4 rounded-full bg-black text-white"
-              >
-                Logout →
-              </button>
-
-            </div>
-
-          </div>
-
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign out</span>
+            </button>
+          </section>
         </div>
-
-      </section>
-
-    </main>
+      </div>
+    </AppShell>
   );
 }
