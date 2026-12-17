@@ -6,13 +6,13 @@ openai
 python-dotenv
 python-multipart
 PyMuPDF
-scikit-learn
+scikit-learn==1.7.2
 python-docx
 werkzeug
 certifi
-numpy
-scipy
-joblib
+numpy==2.3.2
+scipy==1.16.1
+joblib==1.5.2
 threadpoolctl
 PyJWT
 firebase-admin
