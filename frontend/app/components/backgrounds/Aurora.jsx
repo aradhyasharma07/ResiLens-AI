@@ -1,5 +1,14 @@
 'use client';
 
+/**
+ * Upstream Component: Aurora (React Bits — https://reactbits.dev/backgrounds/aurora)
+ * Upstream Source: https://github.com/DavidHDev/react-bits/blob/main/src/content/Backgrounds/Aurora/Aurora.jsx
+ * Copyright (c) 2026 David Haz
+ * License: MIT + Commons Clause License Condition v1.0
+ *          https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
+ * Full upstream license text and local modifications documented in THIRD_PARTY_NOTICES.md.
+ */
+
 import { useEffect, useRef } from 'react';
 import './Aurora.css';
 

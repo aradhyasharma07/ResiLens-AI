@@ -15,9 +15,9 @@ A full-stack recruitment intelligence platform pairing deterministic resume-to-j
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-24.24.0%20LTS-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Python](https://img.shields.io/badge/Python-3.12.6-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.24.0%20Render%20LTS-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Python](https://img.shields.io/badge/Python-3.12.6%20Target-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%2B%20GridFS-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Firebase Auth](https://img.shields.io/badge/Firebase-Authentication-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.7.2-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
@@ -139,19 +139,23 @@ flowchart TD
 
 ## Complete Technology Stack
 
-| Layer | Technologies & Verified Versions |
+The table below distinguishes **exact pinned versions**, **lockfile-locked ranges** (`npm ci` via `frontend/package-lock.json`), and **unpinned backend packages** (`backend/requirements.txt`, where `pip install -r requirements.txt` installs the latest compatible PyPI releases at Render build time):
+
+| Layer | Technologies, Specs & Locally Verified Versions |
 | :--- | :--- |
-| **Frontend Framework** | Next.js `15.5.31` (`output: "export"`, `trailingSlash: true`), React `19`, TypeScript `5`, Tailwind CSS `4` |
-| **UI, Icons & Backgrounds** | Lucide React, React Icons, `react-markdown`, `remark-gfm`, React Bits (`Grainient`, `Aurora`, `Silk` WebGL2 shaders) |
-| **Production Node Runtime** | Node.js `24.24.0` LTS (Render default; locally verified on Node.js `v26.4.0` Active LTS) |
-| **Backend API Framework** | Python `3.12.6`, FastAPI, Uvicorn, Pydantic v2 |
-| **Document Parsing & PDF** | PyMuPDF (`fitz`), `python-docx`, ReportLab |
-| **Matching & ML Artifacts** | Scikit-learn `1.7.2`, NumPy `2.3.2`, SciPy `1.16.1`, Joblib `1.5.2`, pickled `TfidfVectorizer` & `LogisticRegression` |
-| **Generative AI** | OpenAI Python SDK targeting OpenRouter (`openrouter/auto` default, configurable via `OPENROUTER_MODEL`) |
-| **Auth & Security** | Firebase Authentication (`firebase` `13.5.1` + `firebase-admin`), PyJWT (`HS256`), Werkzeug password hashing |
-| **Database & Storage** | MongoDB Atlas (`pymongo`), MongoDB GridFS |
-| **Testing & Linting** | `pytest` (23 backend tests), `httpx`, Next TypeScript check (`tsc --noEmit`), ESLint (`eslint@9` + `eslint-config-next@15.5.31`) |
+| **Frontend Framework** | Exact pin: Next.js `15.5.31` (`output: "export"`, `trailingSlash: true`). Lockfile-locked (`npm ci`): React `19.3.1` (`^19.0.0`), TypeScript `5.9.3` (`^5`), Tailwind CSS `4.3.5` (`^4.3.0`), PostCSS `8.5.35` (`$postcss` override) |
+| **UI, Icons & Backgrounds** | Lockfile-locked (`npm ci`): `lucide-react` `0.525.0`, `react-icons` `5.7.0`, `react-markdown` `10.1.0`, `remark-gfm` `4.0.1`; third-party React Bits WebGL2 components (`Grainient`, `Aurora`, `Silk` — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)) |
+| **Frontend Runtime** | Render recommended config: Node.js `24.24.0` LTS (via `NODE_VERSION`); locally tested on Node.js `v26.4.0` Active LTS |
+| **Backend API Framework** | Python `3.12.6` (local verified; set `PYTHON_VERSION=3.12.6` on Render); unpinned in `requirements.txt`: `fastapi` (tested `0.115.6`), `uvicorn` (tested `0.34.0`), `pydantic` (tested `2.12.5`) |
+| **Document Parsing & PDF** | Unpinned in `requirements.txt`: `PyMuPDF` (tested `1.27.2`), `python-docx` (tested `1.2.0`), `reportlab` (tested `5.1.1`) |
+| **Pinned ML Stack** | Exact pins (`==`) in `requirements.txt`: `scikit-learn==1.7.2`, `numpy==2.3.2`, `scipy==1.16.1`, `joblib==1.5.2` (guarantees Render build compatibility with `model.pkl` & `vectorizer.pkl`) |
+| **Generative AI** | Unpinned in `requirements.txt`: `openai` Python SDK (tested `2.36.0`) targeting OpenRouter (`openrouter/auto` default) |
+| **Auth & Security** | Lockfile-locked client: `firebase` `13.5.1`; unpinned backend: `firebase-admin` (tested `7.8.0`), `PyJWT` (tested `2.15.1`), `werkzeug` |
+| **Database & Storage** | MongoDB Atlas + GridFS; unpinned backend: `pymongo` (tested `4.17.0`), `certifi` |
+| **Testing & Linting** | Unpinned backend: `pytest` (23 regression tests), `httpx`; exact ESLint config pin: `eslint-config-next@15.5.31` (`eslint@9.39.5` via lockfile), `tsc --noEmit` |
 | **Hosting** | Render Static Site (Frontend) + Render Web Service (Backend) |
+
+> **Dependency Version Note:** Only `next`, `eslint-config-next` (plus `package-lock.json` resolutions under `npm ci`), and `scikit-learn`, `numpy`, `scipy`, `joblib` are strictly fixed across environments. Unpinned packages in `backend/requirements.txt` are not guaranteed to match locally tested versions when Render rebuilds from PyPI unless explicitly pinned.
 
 ---
 
@@ -400,6 +404,7 @@ ResiLens-AI/
 │   └── package-lock.json
 ├── .gitignore
 ├── LICENSE                                 # MIT License (Copyright (c) 2026 Aradhya Sharma)
+├── THIRD_PARTY_NOTICES.md                  # Verbatim third-party licenses (React Bits MIT + Commons Clause)
 └── README.md
 ```
 
@@ -629,9 +634,11 @@ Required environment variables: `NODE_VERSION=24.24.0`, `NEXT_PUBLIC_API_URL=htt
 
 ## License
 
-ResiLens AI original source code is released under the [MIT License](LICENSE) (`Copyright (c) 2026 Aradhya Sharma`).
+ResiLens AI original source code authored by Aradhya Sharma is licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 Aradhya Sharma`).
 
-### Third-Party Attributions & Licenses
+Third-party components, libraries, and fonts remain governed strictly by their respective upstream licenses and are **not** relicensed under ResiLens AI's MIT License. Full upstream license texts, copyright notices, disclaimers, and component attributions are preserved in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-- **React Bits (`Grainient`, `Aurora`, `Silk`):** The WebGL2 shader background components in `frontend/app/components/backgrounds/Grainient.{jsx,css}`, `Aurora.{jsx,css}`, and `Silk.{jsx,css}` originate from [React Bits](https://reactbits.dev/) ([`DavidHDev/react-bits`](https://github.com/DavidHDev/react-bits)) and remain subject to React Bits' upstream **MIT + Commons Clause** license terms (freely usable within applications and websites with attribution; standalone resale, sublicensing, or redistribution as a component library/template pack is prohibited). They are excluded from ResiLens AI's MIT License grant.
-- **Open-Source Packages & Fonts:** All npm and PyPI dependencies declared in `frontend/package.json` and `backend/requirements.txt`, along with Google Fonts (`Cormorant Garamond`, `Outfit`, `JetBrains Mono`) and built-in ReportLab PDF fonts, remain under their respective open-source licenses.
+### Summary of Third-Party Governance
+
+- **React Bits WebGL Components (`Grainient`, `Aurora`, `Silk`):** The shader background files under `frontend/app/components/backgrounds/` (`Grainient.{jsx,css}`, `Aurora.{jsx,css}`, `Silk.{jsx,css}`) originate from [React Bits](https://reactbits.dev/) ([`DavidHDev/react-bits`](https://github.com/DavidHDev/react-bits)) and are governed by React Bits' **MIT + Commons Clause License Condition v1.0** (`Copyright (c) 2026 David Haz`, permitting application/website use with attribution while prohibiting standalone component resale, sublicensing, or redistribution). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the complete verbatim license text.
+- **Open-Source Dependencies & Fonts:** All npm and PyPI packages declared in [`frontend/package.json`](frontend/package.json) / [`frontend/package-lock.json`](frontend/package-lock.json) and [`backend/requirements.txt`](backend/requirements.txt), as well as Google Fonts (`Cormorant Garamond`, `Outfit`, `JetBrains Mono`) and built-in ReportLab Type1 fonts, remain governed by their respective licenses.

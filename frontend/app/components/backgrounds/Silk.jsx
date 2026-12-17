@@ -1,5 +1,14 @@
 'use client';
 
+/**
+ * Upstream Component: Silk (React Bits — https://reactbits.dev/backgrounds/silk)
+ * Upstream Source: https://github.com/DavidHDev/react-bits/blob/main/src/content/Backgrounds/Silk/Silk.jsx
+ * Copyright (c) 2026 David Haz
+ * License: MIT + Commons Clause License Condition v1.0
+ *          https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
+ * Full upstream license text and local modifications documented in THIRD_PARTY_NOTICES.md.
+ */
+
 import { useEffect, useRef } from 'react';
 
 import './Silk.css';
